@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de los hilos familiares</title>
+<meta name="claude:search" content="Mapa transgeneracional interactivo de una familia ensamblada: genograma con los vínculos simbólicos entre fechas de nacimiento y nombres. Se toca a cada persona para ver sus cruces, se filtran por tipo y se leen los ejes principales, el orden sistémico y los actos de reparación. Estilo de lámina tejida con hilos de colores sobre papel claro, parecido a un genograma de constelaciones familiares.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, sereno, claro; habla a una pareja, no a un técnico.
+   IDEA: un tapiz genealógico: personas como nudos, vínculos simbólicos como hilos de colores.
+   PICTURE: el genograma interactivo con los hilos, arriba, grande.
+   COLOUR and TYPE: papel blanco cálido, tinta ciruela; hilos coral, violeta, verde mar y oro. Cormorant + Source Sans 3.
+   LAYOUT: tapiz + panel lateral; debajo secciones de lectura con índice. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f7,#1b1420);--ink:light-dark(#241a2a,#efe6f1);--mut:light-dark(#6e6274,#b3a6b8);--card:light-dark(#ffffff,#261d2c);--line:light-dark(#e4dce6,#3c3043);--ella:light-dark(#fbe7e2,#4a2a2c);--el:light-dark(#dff1f0,#1f3d3e);--ext:light-dark(#f1eef3,#2e2734);--fe:#e0533d;--co:#7b4fd6;--op:#12898a;--no:#c08a10;--ob:light-dark(#5b5560,#a59fab);--mu:light-dark(#2f2a33,#d8d0dc);--band:light-dark(#f5eff4,#231a28);--ellaE:#cf7a66;--elE:#3b9590;--extE:#8f7fa0;--gold:#c08a10;--plum:light-dark(#4b2a57,#d9b8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em;font-weight:700}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:25px}
+p{max-width:70ch}.mut{color:var(--mut)}.small{font-size:14px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{padding-bottom:20px}
+.hero h1{font-size:clamp(38px,5.4vw,58px);color:var(--plum)}
+.lede{font-size:19px;max-width:62ch;margin:0 0 18px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:1500px){.stage{grid-template-columns:minmax(0,1fr) 340px}}
+.tapiz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+.tapiz svg{display:block;width:100%;min-width:1100px;height:auto;font-family:'Source Sans 3',system-ui,sans-serif}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:15px;user-select:none}
+.chip input{width:18px;height:18px;accent-color:var(--plum)}
+.sw{width:22px;height:4px;border-radius:2px;display:inline-block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 8px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.panel h3{margin-bottom:2px}.panel ul{list-style:none;padding:0;margin:10px 0}
+.panel li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;color:#fff;margin-right:6px}
+.node{cursor:pointer;outline:none}.node:focus-visible .shape{stroke:var(--plum);stroke-width:4}
+.lnk{transition:opacity .25s}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+@media(max-width:1499px){.panel{position:static;max-height:none}}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Astri y Fidel: el mapa para volver a ser pareja</h1>
+  <p class="lede">Este árbol lo armaron ustedes dos, dato por dato. Muestra por qué a veces, en lugar de sentirse pareja, se sienten hermanos, amigos o padre e hijo, y qué pueden hacer para encontrarse como dos adultos que se eligen. Tocá a cualquier persona del árbol para ver sus hilos.</p>
+  <div class="filters" role="group" aria-label="Filtrar hilos">
+    <label class="chip"><input type="checkbox" id="hilos"><b>Mostrar todos los hilos</b></label>
+    <label class="chip"><input type="checkbox" data-f="fecha" checked><span class="sw" style="background:var(--fe)"></span>Misma fecha</label>
+    <label class="chip"><input type="checkbox" data-f="concepcion" checked><span class="sw" style="background:var(--co)"></span>Fecha de concepción</label>
+    <label class="chip"><input type="checkbox" data-f="oposicion" checked><span class="sw" style="background:var(--op)"></span>Oposición (6 meses)</label>
+    <label class="chip"><input type="checkbox" data-f="nombre" checked><span class="sw" style="background:repeating-linear-gradient(90deg,var(--no) 0 6px,transparent 6px 9px)"></span>Nombre repetido</label>
+    <label class="chip"><input type="checkbox" data-f="muerte" checked><span class="sw" style="background:repeating-linear-gradient(90deg,var(--mu) 0 10px,transparent 10px 13px)"></span>Aniversario de muerte</label>
+    <label class="chip"><input type="checkbox" data-f="obs" checked><span class="sw" style="background:repeating-linear-gradient(90deg,var(--ob) 0 3px,transparent 3px 8px)"></span>Observado en la dinámica</label>
+    <label class="chip"><input type="checkbox" id="weak">Ver también los débiles (11–12 días)</label>
+  </div>
+  <div class="stage">
+    <div class="tapiz scroll"><svg id="g" viewBox="0 0 1360 800" role="img" aria-label="Genograma con los hilos simbólicos"></svg></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <p class="note">Cada tarjeta es una persona. Punto redondo: mujer. Cuadrado: varón. Triángulo: embarazo que no llegó a término. †: fecha de fallecimiento. Borde punteado: sin fecha. Línea gris punteada: unión anterior. Línea roja: incesto. En dorado, ustedes dos. Entre los hermanos de Astri el orden real es Paolo, Astri, Noelia y Leandro, y en la rama paterna Ramón es el tercero de cinco (Oscar, Blanca Rosa, Ramón, Liliana y Alicia del Rosario); se los dibuja en otro orden para unir a cada uno con su pareja. El árbol se muestra limpio: al tocar una persona aparecen sus hilos, y «Mostrar todos los hilos» los enciende todos a la vez.</p>
+</div></header>
+
+<style>
+nav.toc{position:relative;display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav.toc a{flex:none;color:var(--plum);text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:600;font-size:15px}
+nav.toc a:hover{background:var(--ext)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+</style>
+<nav class="toc scroll" aria-label="Secciones">
+  <a href="#esencial">Lo esencial</a><a href="#serpareja">Ser pareja</a><a href="#cuerpo">Cuerpo y dinero</a><a href="#ejes">Los hilos, uno por uno</a><a href="#pareja">Fechas de la pareja</a><a href="#nonacidos">Los que no nacieron</a><a href="#anios">Los años</a><a href="#matriz">Matriz del Destino</a><a href="#ensamblada">Familia ensamblada</a><a href="#reparacion">Actos de reparación</a><a href="#personas">Las personas</a><a href="#cruces">Todos los cruces</a><a href="#correcciones">Cruces observados</a><a href="#lectura">Cómo se lee</a><a href="#faltan">Datos que faltan</a>
+</nav>
+<style>
+.ess{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ess article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ess b.k{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;line-height:1.15;margin-bottom:6px;color:var(--plum)}
+.thread{font-weight:700;white-space:nowrap}
+</style>
+<style>
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:10px}
+.crit div{border-left:4px solid var(--c);padding:4px 0 4px 14px}
+.lvl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.lvl span{background:var(--ext);border-radius:10px;padding:8px 12px;font-size:15px}
+</style>
+<style>
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.pc:hover{border-color:var(--plum)}.pc:focus-visible{outline:3px solid var(--plum)}
+.pc .d{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:700;line-height:1}
+.pc .n{font-weight:700;display:block;margin-top:6px}.pc .r{font-size:14px;color:var(--mut);display:block}
+.pc .a{font-size:14px;display:block;margin-top:6px}
+.grp{margin:22px 0 10px;font-size:22px}
+</style>
+<style>
+.eje{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+.eje .meta{font-size:15px;color:var(--mut)}.eje h3{color:var(--plum)}
+@media(max-width:760px){.eje{grid-template-columns:minmax(0,1fr);gap:6px}}
+</style>
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+select{min-height:44px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+td .tag{margin-bottom:4px}
+</style>
+<style>
+.anios{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.anios article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.anios article.alerta{border:2px solid var(--fe)}
+.anios h3{font-size:22px;color:var(--plum)}
+.conc td:first-child{white-space:nowrap;font-weight:600}
+</style>
+<style>
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:12px}
+.ev article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ev .big{font-family:"Cormorant Garamond",serif;font-size:40px;font-weight:700;line-height:1;color:var(--plum)}
+.ev ul{list-style:none;padding:0;margin:12px 0 0}.ev li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<style>
+.nn{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:12px}
+.nn article{background:var(--card);border:1px dashed var(--mut);border-radius:16px;padding:20px}
+.nn h3{font-size:23px;color:var(--plum)}
+</style>
+<style>
+.ord{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ord article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ord h3{font-size:22px}
+</style>
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 20px;margin-bottom:12px}
+summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:700;color:var(--plum)}
+details[open]{padding-bottom:16px}
+blockquote{margin:10px 0;padding:12px 16px;border-left:4px solid var(--no);background:var(--ext);border-radius:0 10px 10px 0;font-style:italic;max-width:70ch}
+ol li{margin-bottom:8px;max-width:70ch}
+</style>
+<style>
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.dos article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.etapas li{margin-bottom:10px}
+</style>
+<style>.corr li{margin-bottom:10px;max-width:75ch}</style>
+<style>
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.need div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
+</style>
+
+<section class="band" id="esencial"><div class="wrap">
+  <h2>Lo esencial: por qué a veces no se sienten pareja</h2>
+  <div class="ess">
+    <article><b class="k">Astri está en el lugar de su padre</b>Nace a 6 meses y 2 días de Ramón Orlando: es el cruce más exacto del árbol. Por lealtad toma el sostén, la autoridad y la responsabilidad del clan, y al hombre que está a su lado le queda poco lugar.</article>
+    <article><b class="k">Las parejas de Astri repiten al tío Oscar</b>Oscar, el hijo mayor de Waldo y Carmen, nace el 26/2. Leandro, el hermano de Astri, nace el 29/2: es su doble (3 días) y lleva el nombre del padre. Las cuatro parejas de Astri caen en ese eje. Fidel nace el 22/2 y Lucas Omar el 17/2. Mauricio <span class="thread">Leandro</span> nace el 26/8, en oposición exacta a Oscar. El segundo <span class="thread">Lucas</span> nace en la fecha de concepción de Oscar, de Fidel y de Lucas Omar. El hilo viene del primer varón de la rama paterna.</article>
+    <article><b class="k">El hilo Rosa / María pasa por las parejas de Fidel</b>Su madre es Elvira <span class="thread">Rosa</span> y su primera pareja fue María <span class="thread">Rosa</span>: por nombre, eso es un cruce madre/hijo. Su hermana es Silvana <span class="thread">Mariel</span> (Mariel viene de María) y Astri nace en oposición a ella (7 días). Su segunda pareja, Saray, lleva el nombre de su abuela paterna, Sara Dora. Y Rosa era también el nombre de Blanca Rosa, la tía de Astri que murió pequeña. Fidel busca en sus parejas a la madre y a la hermana.</article>
+    <article><b class="k">Un incesto real en la rama materna</b>Aníbal Oviedo, bisabuelo de Astri, es padre de Liboria y también de Rosario María (1959), la primera hija que tuvo con Liboria. Astri nace el mismo día que él (21/7), y Tadeo tenía esa misma fecha probable. El tema que recorre todo este mapa, con lugares confundidos entre padres, hijos, hermanos y parejas, tiene ahí su raíz probable. Ver el eje 8.</article>
+    <article><b class="k">Los hijos son puentes, no reemplazos</b>Ningún hijo nacido cae en la fecha de su padre o de su madre, y Astri y Fidel tampoco son dobles entre sí: los separan 5 meses. La excepción es Tadeo, que no nació: su fecha probable de parto era el cumpleaños de Astri. Cada hijo queda enlazado con el clan del <em>otro</em>: Milton con Noelia, Zoe con Astri, María Pía con la madre de Fidel, María del Pilar con Fidel.</article>
+  </div>
+</div></section>
+
+<style>
+.cmp td:first-child{font-weight:700;white-space:nowrap}.cmp th:nth-child(2),.cmp td:nth-child(2){background:light-dark(#fbf3dc,#3a2f14)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:22px 0}
+.duo article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.duo article.j{border:2px solid var(--gold)}
+.chk{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--plum);flex:none}
+.score{font-weight:700;color:var(--plum)}
+.prac{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;counter-reset:p}
+.prac li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 56px;position:relative;counter-increment:p}
+.prac li::before{content:counter(p);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--plum);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.q{font-family:"Cormorant Garamond",serif;font-size:26px;line-height:1.25;color:var(--plum);border-left:4px solid var(--gold);padding:6px 0 6px 18px;margin:24px 0;max-width:60ch}
+</style>
+<section class="band" id="serpareja" style="background:var(--ext)"><div class="wrap">
+  <h2>Ser pareja, y no hermanos, amigos ni padre e hijo</h2>
+  <p>Una pareja es el único vínculo entre dos adultos que se eligen de igual a igual y donde conviven la intimidad, el deseo y un proyecto común. En las dos familias de ustedes esos lugares se mezclaron muchas veces: hijas en el lugar de hermanas, hijos que llegan después de los que murieron, una unión entre padre e hija. Por eso es fácil que entre ustedes se cuele otro tipo de vínculo. Quererse como amigos o cuidarse está bien. El problema aparece cuando eso reemplaza a la pareja.</p>
+  <div class="scroll"><table class="stack cmp"><thead><tr><th>Aspecto</th><th>Pareja</th><th>Amistad</th><th>Hermanos</th><th>Padre o madre e hijo</th></tr></thead><tbody>
+    <tr><td>El lugar</td><td>Dos iguales que se eligen</td><td>Iguales, sin exclusividad</td><td>Iguales por sangre, no elegidos</td><td>Uno grande y otro pequeño</td></tr>
+    <tr><td>Lo que los une</td><td>Deseo, intimidad y un proyecto común</td><td>Afinidad y compañía</td><td>Historia y lealtad</td><td>Cuidado y crianza</td></tr>
+    <tr><td>El cuerpo</td><td>El deseo es parte del vínculo y se cuida</td><td>No hay deseo</td><td>El deseo está prohibido</td><td>El deseo está prohibido</td></tr>
+    <tr><td>Dar y tomar</td><td>Los dos dan y los dos reciben</td><td>Liviano y equilibrado</td><td>Solidaridad, a veces rescate</td><td>Uno da y el otro recibe</td></tr>
+    <tr><td>Las decisiones</td><td>Se toman juntos</td><td>Cada uno decide lo suyo</td><td>Se acompaña o se compite</td><td>Decide el grande</td></tr>
+    <tr><td>El conflicto</td><td>Se habla de frente y se repara</td><td>Se toma distancia</td><td>Se compite o se rescata</td><td>Se reta o se obedece</td></tr>
+  </tbody></table></div>
+
+  <div class="duo">
+    <article><h3>Cómo se le cuela a Astri</h3>Su árbol la pone en el lugar del grande: es doble de su padre, llega después de un varón perdido y nace en la franja de las hermanas de Ramón. Tiende a sostener, decidir y resolver. Además, todos los hombres que eligió caen en el eje del tío Oscar y de su hermano Leandro. En la pareja eso se vive como hacerse cargo de todo, ver a Fidel como un compañero o un hermano, cansancio y poco deseo.</article>
+    <article><h3>Cómo se le cuela a Fidel</h3>Su árbol lo acerca al lugar del que es cuidado: sus parejas llevan los nombres de su madre y de su abuela, su madre es mayor que su padre y Astri nace en oposición a su hermana Silvana. Tiende a buscar amparo, a dejar que ella resuelva o a vivir el vínculo como entre compinches. En la pareja eso se vive como esperar, acompañar sin iniciativa y complicidad sin deseo.</article>
+    <article class="j"><h3>Juntos</h3>Las dos tendencias encajan perfecto: ella sostiene y él es sostenido, ella organiza y él acompaña. Es cómodo y por eso dura, pero apaga la pareja. No hay culpables: cada uno trae su historia. Lo que sí está en sus manos es notarlo a tiempo y elegir otra cosa.</article>
+  </div>
+
+  <h3>Señales de que salieron del modo pareja</h3>
+  <p class="mut small">Márquenlas juntos, sin juzgarse. Lo que marquen queda guardado sólo en este navegador.</p>
+  <ul class="chk" id="chk">
+    <li><label><input type="checkbox">Hablan casi sólo de chicos, plata y logística.</label></li>
+    <li><label><input type="checkbox">Uno organiza y el otro «ayuda».</label></li>
+    <li><label><input type="checkbox">Hace semanas que no tienen un rato sólo para ustedes.</label></li>
+    <li><label><input type="checkbox">Se sienten muy compinches, pero con poco deseo.</label></li>
+    <li><label><input type="checkbox">Uno resuelve lo del otro sin que se lo pida.</label></li>
+    <li><label><input type="checkbox">Se tratan con diminutivos o se retan.</label></li>
+    <li><label><input type="checkbox">Les cuesta decirle «quiero» o «no quiero» al otro.</label></li>
+    <li><label><input type="checkbox">Las decisiones grandes las toma uno solo.</label></li>
+  </ul>
+  <p class="score" id="score" aria-live="polite"></p>
+
+  <p class="q">Cuando haya tensión, pregúntense: «¿ahora te estoy hablando como tu pareja, como tu mamá o tu papá, como tu hermano o como tu amigo?»</p>
+
+  <h3>Prácticas para volver a ser pareja</h3>
+  <ol class="prac">
+    <li><b>Una cita por semana.</b> Sin chicos y sin temas de organización: ni cuentas, ni hijos, ni familia.</li>
+    <li><b>Una reunión aparte para la logística.</b> Media hora fija por semana, así la organización no invade todo lo demás.</li>
+    <li><b>Decidir de a dos.</b> Las decisiones grandes se toman juntos. Ninguno es el jefe del otro.</li>
+    <li><b>Astri pide; Fidel propone.</b> Ella prueba pedir y esperar en lugar de resolver. Él toma la iniciativa en algo concreto cada semana, a su manera.</li>
+    <li><b>Cuidar el cuerpo y el deseo.</b> Contacto físico diario que no sea sólo práctico, y lugar para el juego y la seducción.</li>
+    <li><b>Cada uno con su mundo.</b> Amigos, espacios y tiempos propios. La pareja no reemplaza a la amistad ni a la familia de origen.</li>
+    <li><b>Hablarse de adulto a adulto.</b> Por el nombre, sin retos ni tonos de corrección.</li>
+    <li><b>Cada hijo con su padre o su madre.</b> Respetar el lugar de Mauricio, Lucas Omar, María Rosa y Saray, y el de cada uno frente a sus propios hijos.</li>
+    <li><b>Mirar este mapa una vez por mes.</b> Preguntarse: «¿en qué lugar estuvimos este mes?».</li>
+  </ol>
+
+  <h3 style="margin-top:28px">Del rescate a la pareja adulta</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Lo que alimenta la confusión</th><th>Lo que devuelve la pareja</th></tr></thead><tbody>
+    <tr><td>Anticiparse: resolver trámites, dinero o trabajo del otro sin que lo pida.</td><td>Preguntar «¿querés que te escuche o que te dé una idea?» y esperar.</td></tr>
+    <tr><td>Hablar sólo de cuentas, chicos y logística.</td><td>Reservar tiempo de pareja sin temas operativos: contacto, humor, seducción.</td></tr>
+    <tr><td>Amortiguar las consecuencias del otro o trabajar de más para compensar.</td><td>Sostener el propio límite y dejar que el otro aporte a su modo.</td></tr>
+    <tr><td>Diminutivos y tonos de corrección.</td><td>Llamarse por el nombre y hablar de adulto a adulto.</td></tr>
+    <tr><td>Que la madre o el padre biológico decida todo y el otro «ayude».</td><td>Acordar las reglas de la casa en pareja, sin que cada uno pierda su lugar con sus hijos.</td></tr>
+  </tbody></table></div>
+  <div class="duo">
+    <article><h3>Cuando Astri suelta</h3><ol class="etapas"><li><b>Suelta el control.</b> Puede aparecer culpa o miedo a que todo se caiga.</li><li><b>Tolera otros tiempos.</b> Fidel resuelve por ciclos y por intuición, no en línea recta. El riesgo es impacientarse y retomar el mando.</li><li><b>Recibe.</b> Pide, disfruta y deja que el otro aporte. Recibir no es debilidad.</li></ol></article>
+    <article><h3>Cuando Fidel toma su lugar</h3><ol class="etapas"><li><b>Siente intemperie.</b> Desaparece el colchón y aparece incomodidad.</li><li><b>Pasa de compañero a hombre.</b> Actúa por iniciativa propia, no por encargo.</li><li><b>Toma la fuerza de su padre.</b> Construye su propia estructura, sin buscar amparo materno en Astri.</li></ol></article>
+  </div>
+  <p class="small mut">Si les cuesta sostener estos cambios solos, una terapia de pareja puede acompañarlos. Este mapa sirve como punto de partida para esa conversación.</p>
+</div></section>
+
+<style>
+.term{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:16px 0}
+.term article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.term h4{margin:10px 0 2px;font-size:15px;color:var(--mut);font-weight:700}
+.term p{margin:0}
+.savebox{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}.eb{margin-top:8px;font-size:15px}
+</style>
+<section class="band" id="cuerpo"><div class="wrap">
+  <h2>El cuerpo y el dinero como termómetro</h2>
+  <p>En biodescodificación, cuando los lugares están cambiados, se nota en dos planos muy concretos: el cuerpo y la economía. No son diagnósticos. Son señales para mirar juntos y darse cuenta a tiempo de en qué lugar está cada uno.</p>
+  <div class="term">
+    <article><h3>Astri en el lugar del que sostiene</h3><h4>En el cuerpo</h4><p>Cansancio de fondo, tensión en hombros, cuello y espalda (lo que se «carga»), dificultad para descansar, vivir en la cabeza y desconectarse del placer.</p><h4>En el dinero</h4><p>Sostener sola, sentir que si ella no aporta todo se cae, dificultad para pedir o para recibir sin haberlo ganado con esfuerzo.</p></article>
+    <article><h3>Fidel en el lugar del que es cuidado</h3><h4>En el cuerpo</h4><p>Poca energía para empezar cosas, postergar, un deseo que espera a ser convocado en lugar de tomar la iniciativa.</p><h4>En el dinero</h4><p>Dejar las cuentas en manos de ella, ingresos que van y vienen, no saber bien cuánto entra y cuánto sale.</p></article>
+    <article><h3>En la pareja</h3><p>El deseo baja cuando el vínculo se vuelve de familia, y el dinero se desordena cuando uno da y el otro sólo recibe. Por eso las dos cosas suelen mejorar juntas: cuando el dar y el tomar se equilibran en la economía, el cuerpo y el deseo también encuentran lugar.</p></article>
+  </div>
+  <h3>Para equilibrar</h3>
+  <ol class="prac">
+    <li><b>Economía de pareja a la vista.</b> Una vez por mes miran juntos ingresos, gastos y deudas. Cada uno aporta según sus posibilidades, pero los dos aportan y los dos deciden.</li>
+    <li><b>Fidel se hace cargo de un área entera.</b> No «ayudar»: una cuenta, un pago fijo o un trámite que es suyo de principio a fin.</li>
+    <li><b>Astri recibe sin ganárselo.</b> Durante 7 días escribe cada noche algo que recibió sin haberlo pagado con esfuerzo, y por qué lo merece igual.</li>
+    <li><b>Volver al cuerpo juntos.</b> Diez minutos al día sin pantallas: caminar, bailar, respirar o simplemente abrazarse sin apuro.</li>
+  </ol>
+  <p class="small mut">Si aparecen síntomas físicos que persisten, consulten a un médico. Esta lectura acompaña, no reemplaza.</p>
+</div></section>
+
+
+
+<section class="band" id="ejes" style="background:var(--ext)"><div class="wrap">
+  <h2>Los hilos del árbol, uno por uno</h2>
+  <div class="eje"><div><h3>1 · Padre / hija: Astri y Ramón Orlando</h3><p class="meta">21/7 ↔ 19/1 · oposición a 2 días · muy fuerte</p></div>
+  <p>La hija ocupa el lugar de compañera simbólica del padre: es su «brazo derecho». Se ve en una mujer que resuelve todo, provee, controla y vive alerta. A Fidel le queda el lugar de acompañante, y la pareja se ordena como jefa y colaborador en vez de mujer y hombre. Es el primer hilo para desatar porque de él cuelgan los demás.</p></div>
+  <div class="eje"><div><h3>2 · El eje de fines de febrero: tío Oscar, Leandro y las parejas de Astri</h3><p class="meta">Oscar 26/2 · Leandro 29/2 (3 días) · Fidel 22/2 (4) · Lucas Omar 17/2 (9) · Mauricio 26/8 (oposición exacta) · Lucas 24/5 (nace en la concepción de Oscar, Fidel y Lucas Omar)</p></div>
+  <p>Es el patrón central del árbol. Todos los hombres con los que Astri formó pareja caen en la fecha del tío Oscar, en su oposición o en su concepción. Las parejas también están enlazadas entre sí: Lucas nace en la concepción de Fidel y de Lucas Omar, y Mauricio nace en la concepción de Lucas. Leandro, el único varón vivo entre los hermanos de Astri, repite a Oscar y lleva el nombre del padre. La tía Liliana fue concebida justo en ese eje. Para el inconsciente de Astri, elegir pareja es reencontrar al primer varón de la familia de su padre, a través del hermano. Hay complicidad, cuidado y rescate, pero falta un lugar claro para el erotismo y la paridad adulta. Saber quién fue Oscar y qué le pasó ayudará a entender qué se repite. Hay un espejo más: Leandro, doble de Fidel, está en pareja con María Emilia (13/9), doble de la madre de Fidel (3 días). Lo que para Fidel es la madre, para Leandro es la pareja. Con Noelia pasa algo parecido: su pareja, Matías (15/6/1987), fue concebido en la misma época en que nacen Elvira y María Emilia, y queda en oposición a Ernesto. Las parejas de los tres hermanos de Astri están atravesadas por los padres de Fidel.</p></div>
+  <div class="eje"><div><h3>3 · Madre / hijo: Fidel, Elvira Rosa y María Rosa</h3><p class="meta">nombre «Rosa» en María Rosa · nombre «Sara» en Saray · por fecha no hay cruce entre Fidel y su madre (Elvira, 10/9)</p></div>
+  <p>Su primera pareja lleva el nombre de su madre, y la segunda, Saray, el de su abuela paterna, Sara Dora. Es un incesto simbólico madre/hijo por nombre: él busca amparo materno en la mujer. Sus propios padres muestran algo de ese modelo: Elvira es 8 años mayor que Ernesto, y él nace cerca de la fecha de concepción de ella (ver «Los años»). Con Astri, que ya viene a sostener por el hilo del padre, el encaje es perfecto: ella cuida y él es cuidado. Las fechas de María Rosa y Saray permitirían ver si se repite en sus parejas. Elvira murió el 16/10/2015, cuando Fidel tenía 26 años. Un hijo que pierde a su madre joven suele buscar en la pareja ese amparo que se fue. Joaquín, su primer hijo después de esa muerte, fue concebido en abril de 2018, en oposición a ese aniversario. Y Astri fue concebida cerca del 16/10: para el inconsciente de Fidel, ella llega con la fecha de la madre que perdió. Eso hace todavía más fácil que la pareja se ordene como madre e hijo.</p></div>
+  <div class="eje"><div><h3>4 · Hermana / pareja: Astri y Silvana Mariel</h3><p class="meta">21/7 ↔ 28/1 · oposición a 7 días · fuerte · más el nombre «Mariel/María» en María Rosa</p></div>
+  <p>Fidel también ubica a sus mujeres en el lugar de su hermana: a Astri por la fecha y a María Rosa por el nombre. El vínculo se vuelve de pares, mental y horizontal, de «socios», y la mujer pierde el lugar exclusivo de pareja.</p></div>
+  <div class="eje"><div><h3>5 · Madre / hija: Astri y Sonia Edith</h3><p class="meta">nombre «Edith» · por fecha, débil (11 días de la concepción de Sonia)</p></div>
+  <p>Astri lleva el segundo nombre de su madre, y por fecha el cruce es débil. Así queda identificada con lo femenino de su madre mientras ocupa el lugar del padre: hereda los dos mandatos a la vez. Conviene revisar qué vivió Sonia como mujer y como pareja.</p></div>
+  <div class="eje"><div><h3>6 · La rama paterna: hijos que llegan después de una pérdida</h3><p class="meta">Blanca Rosa, hermana de Ramón, murió pequeña · Paolo · Waldo 20/10 · Carmen 26/3</p></div>
+  <p>Oscar nace hacia 1952 y Ramón en 1959, siete años después. Entre los dos estuvo Blanca Rosa, que murió muy pequeña en un accidente doméstico y llevaba el nombre de sus abuelas. Ramón es el hijo que llega después de esa muerte, y la menor de las hermanas se llama Alicia del Rosario, como un eco de la que murió. Alicia del Rosario nace el 25/7, a 4 días de Astri, y queda como ella en oposición a Ramón; además, Astri nace en oposición al aniversario de su muerte (25/1). Astri nace en la franja de una hermana de su padre y llega al lugar de otra. Una generación más abajo, Astri nace después de Paolo, un varón que se perdió en agosto de 1986. Cada uno llega a ocupar un lugar vacío del sexo opuesto. La hipótesis ahora es más firme: para Ramón, Astri puede representar a su hermana Blanca Rosa. Eso explicaría la oposición exacta entre los dos y un vínculo padre/hija tan cargado, en el que la hija ocupa el lugar de la hermana. El nombre Rosa sigue después en la vida de Astri: se casa con el hijo de Elvira Rosa, cuya primera pareja fue María Rosa. Ramón, además, nace en la fecha de concepción de su padre Waldo, y Astri fue concebida en torno al cumpleaños de ese mismo abuelo. La línea Waldo → Ramón → Astri es la columna del árbol. Las muertes también marcan fechas. Carmen murió el 22/11, el día del cumpleaños de su hija Liliana. Waldo murió el 23/3: el padre de Fidel fue concebido en ese aniversario, y la relación de Astri con Fidel empezó a 4 días de él.</p></div>
+  <div class="eje"><div><h3>7 · La rama materna: Liboria, Omar y las Rosas</h3><p class="meta">Liboria 8/11 · Rosario María 7/11 · Omar Reyes 5/1 · Asunción 15/8</p></div>
+  <p>Lucas Omar lleva el nombre del abuelo Omar y nace en la fecha de concepción de Liboria: en esa pareja, Astri reencontró el lugar del abuelo. Los tres hijos de Fidel se enlazan con Omar Reyes. Milton fue concebido en torno a su cumpleaños, Zoe nace en la fecha de su concepción y Joaquín es su doble (4 días). El casamiento queda en oposición a Omar y a Joaquín (2 días cada uno). Los nombres Rosa y Rosario se repiten: Rosario María y Alicia del Rosario, las dos tías de Astri, y Elvira Rosa y María Rosa del lado de Fidel. María del Pilar nace en la fecha de concepción de su tatarabuela Asunción. Las muertes se enlazan con la pareja. Liboria murió el 9/7: el casamiento fue a 2 días de ese aniversario, y Joaquín nace en oposición exacta a él. Omar murió el 1/8, la fecha en torno a la cual había sido concebida su hija Sonia. Hay también una repetición que salta una generación: Liboria tuvo hijas con dos hombres, Astri con varios, y Fidel tuvo hijos con dos mujeres.</p></div>
+  <div class="eje"><div><h3>8 · Un incesto real: Aníbal Oviedo, Liboria y Rosario María</h3><p class="meta">Oviedo 21/7 · Astri 21/7 (0 días) · Tadeo 21/7 · Rosario María, doble de Liboria (1 día)</p></div>
+  <details><summary style="font-size:19px">Contenido sensible: abrir para leer</summary><p>Aníbal Oviedo, el padre de Liboria, es también el padre de Rosario María, nacida en 1959. Es la primera hija de Liboria, cuatro años mayor que Sonia, y nace el mismo año que Ramón. Rosario María es a la vez hija y hermana de Liboria. No es un incesto simbólico sino real. En estos casos la hija suele haber sido víctima: la responsabilidad es del padre. Rosario María nace a un día del cumpleaños de su madre, como si quedara pegada a ella.</p><p>Astri nace el mismo día que Oviedo. Tadeo, su doble, tenía la misma fecha probable de parto. Además, Oviedo fue concebido en torno al cumpleaños de Waldo, igual que Astri, y queda como ella en oposición a Ramón. En el transgeneracional, cuando hubo un incesto real que quedó callado, los descendientes suelen repetir el tema en forma simbólica: lugares confundidos, parejas que funcionan como hermanos o como padres, una hija pegada a su padre. Es lo que este mapa mostraba desde el principio. La cadena de primogénitos de esta línea lo muestra: la primera hija de Liboria nace del incesto, el primer hijo de Sonia (Paolo) no llega a nacer, y Astri llega después, el mismo día que Aníbal Oviedo. Astri no hereda una culpa: ocupa un lugar que pide ser visto.</p><p><strong>Cuidado:</strong> este es un trauma real. Los actos simbólicos de esta página no alcanzan para trabajarlo. Conviene un acompañamiento terapéutico especializado en trauma y abuso. En constelaciones se trabaja reconociendo a la víctima (Liboria), dejando la responsabilidad en quien la tiene (Oviedo) y dándole a Rosario María su lugar de hija, sin que nadie más cargue con eso. Con un facilitador, Astri puede decir: «Abuela, veo lo que te pasó y lo honro. No es mío para cargarlo» y «Comparto tu fecha, pero no tu destino».</p></details></div>
+  <div class="eje"><div><h3>9 · Las dos familias se tocan</h3><p class="meta">cruces entre los clanes de origen</p></div>
+  <p>Sonia (1/5) nace en la fecha de concepción de Silvana (28/1). Noelia (27/12) y Ernesto (20/12) son dobles por fecha, a 7 días. Ramón (19/1) y Silvana (28/1) están a 9 días. Las dos parejas de padres repiten un patrón: Sonia nace en la fecha de concepción de Ramón, y Ernesto, cerca de la concepción de Elvira. María Pía fue concebida en torno al cumpleaños de Elvira. Los nombres también cruzan: el abuelo paterno de Fidel es Ramón del Carmen Concha, y lleva a la vez el nombre del padre de Astri y el de su abuela Carmen. La pareja no se encontró por azar: los dos clanes ya «se conocían».</p></div>
+</div></section>
+
+<section class="band" id="pareja"><div class="wrap">
+  <h2>Las fechas de la pareja: de dónde viene esta unión</h2>
+  <p>Las fechas en que una pareja empieza y se casa también se leen contra el árbol. Si caen en el cumpleaños, la oposición o la concepción de alguien, señalan a quién «convoca» la unión.</p>
+  <div class="ev" id="evs"></div>
+  <p class="small mut" style="margin-top:14px">Lo que muestran juntas: la relación empieza en el aniversario de la concepción del padre de Fidel, que es el cruce Astri ↔ Ernesto observado en la dinámica, ahora visible por otra vía. El casamiento se celebra frente a la fecha de Joaquín, el hijo menor de Fidel, y de Omar Reyes, el abuelo materno de Astri, y cerca del cumpleaños de Astri, que es también la fecha de concepción de Zoe. Las concepciones de Zoe (2011) y de María del Pilar (2017) tocaron las fechas del otro miembro de la pareja doce y seis años antes de que se conocieran. Para el transgeneracional es una señal de que los dos sistemas ya estaban enlazados. Además, la relación con Fidel empezó unos dos meses después de la pérdida de Tadeo (enero de 2023), y el casamiento fue dos semanas antes de lo que habría sido su primer cumpleaños, el 21/7/2024. Las fechas de muerte suman otra capa: la relación empieza cerca del aniversario de la muerte de Waldo, el abuelo paterno de Astri, y el casamiento cerca del de Liboria, su abuela materna. Como capa complementaria, los dígitos de la fecha de inicio suman 20 (El Juicio, el número del día de Ernesto) y los del casamiento suman 22 (El Loco, el número del día de Fidel).</p>
+</div></section>
+
+<section class="band" id="nonacidos" style="background:var(--ext)"><div class="wrap">
+  <h2>Los que no nacieron o no están en la foto</h2>
+  <p>En constelaciones, todos los que fueron concebidos pertenecen al sistema, hayan nacido o no, y sin juzgar cómo se perdieron. Cuando no se los nombra, alguien de la familia suele ocupar su lugar sin saberlo.</p>
+  <div class="nn">
+    <article><h3>Paolo, el primer hijo de Sonia y Ramón</h3>Un varón que se perdió en agosto de 1986, casi tres años antes que Astri. Astri es la hija que llega después del varón perdido, y es frecuente que esa hija tome para el padre el lugar del hijo, con su fuerza y su responsabilidad. Mauricio, la primera pareja de Astri y padre de María Pía, nace el 26 de agosto de 1986, el mismo mes en que se perdió Paolo. Si Lucas, el padre de Tadeo, es de 1987, fue concebido a fines de agosto de 1986. Dos parejas de Astri quedan marcadas por la fecha de Paolo. Y Matías, la pareja de Noelia, fue concebido en septiembre de 1986, un mes después de esa pérdida.</article>
+    <article><h3>Los varones que no llegan</h3>Sonia perdió a Paolo antes de tener a Astri. Astri perdió a Ethan (hacia 2015-2016) y a Tadeo (enero de 2023). Los tres embarazos de esta línea que no llegaron a término son varones, y Astri sólo tiene hijas nacidas. En transgeneracional es una repetición clara, sin culpables: Astri repite la historia de su madre y, a la vez, sigue ocupando ella el lugar del varón. Darles lugar a los tres puede aflojar esa repetición.</article>
+    <article><h3>Ethan, hijo de Astri y Lucas Omar</h3>Un embarazo que no llegó a término hacia 2015-2016. María del Pilar es concebida en febrero de 2017, en la misma pareja, poco después. Un hijo que nace después de un hermano perdido suele cargar con su lugar: vivir «por dos», sentir una tristeza que no es propia o un vínculo muy intenso con la madre. Nombrar a Ethan le devuelve a Pilar su propio lugar.</article>
+    <article><h3>Tadeo, hijo de Astri y Lucas</h3>Un varón cuya fecha probable de parto era el 21/7/2023, el cumpleaños 34 de Astri. Fue concebido hacia el 28/10/2022, en el aniversario de la concepción de la propia Astri, y el embarazo terminó en enero de 2023. Es el doble más exacto del árbol: un hijo en el lugar de su madre, con sus mismos cruces (oposición a Ramón y a Silvana). La relación con Fidel empieza dos meses después de la pérdida y el casamiento queda a dos semanas de su fecha. Su nombre resuena con el de Joaquín <em>Amadeo</em>, cuyo cumpleaños está en oposición al casamiento (2 días). Rebeca, la hija de Leandro, fue concebida hacia el 21/7/2023, la fecha en que debía nacer Tadeo: la vida que no llegó por Astri llega por el hermano. Darle lugar a Tadeo evita que el duelo ocupe en silencio el espacio de la pareja y que Rebeca cargue con él.</article>
+    <article><h3>Dos parejas llamadas Lucas</h3>Lucas Omar es el padre de Ethan y de María del Pilar. Lucas es el padre de Tadeo y nació el 24/5 de 1986 o 1987. Si es de 1987, fue concebido a fines de agosto de 1986, el mes en que se perdió Paolo. Con los dos hubo un hijo varón que no nació. El segundo Lucas nace en la fecha de concepción del primero, en la de Fidel y en la del tío Oscar, y en oposición a la tía Liliana. </article>
+    <article><h3>El yaciente: vivir por dos</h3>En biodescodificación se llama yaciente a quien llega después de un muerto o de un embarazo perdido y, sin saberlo, vive también por él. Puede sentirse como una tristeza sin motivo, un freno para disfrutar o la sensación de que hay que sostener todo para compensar una ausencia. En este árbol hay tres: Ramón (después de Blanca Rosa), Astri (después de Paolo) y María del Pilar (después de Ethan). Rebeca, concebida en la fecha de Tadeo, también puede cargar algo de ese lugar.</article>
+    <article><h3>El proyecto sentido</h3>Además de la fecha, importa el clima en que cada uno fue gestado: si el embarazo fue buscado o inesperado, si había un duelo activo o una crisis. Astri fue gestada a fines de 1988, dos años después de la pérdida de Paolo: es probable que llegara con el encargo de reparar esa ausencia. Vale preguntarle a Sonia cómo vivió ese embarazo, y a Elvira cómo vivió el de Fidel. Lo mismo para los hijos: cómo vivieron ustedes cada embarazo.</article>
+  </div>
+</div></section>
+
+<section class="band" id="anios"><div class="wrap">
+  <h2>Lo que muestran los años</h2>
+  <div class="anios">
+    <article class="alerta"><h3>Un aniversario en curso: Pía y Milton tienen 18</h3>Astri concibió a María Pía a los 18 años (septiembre de 2007) y Fidel concibió a Milton a los 18 (fin de 2007). Hoy sus dos hijos mayores tienen exactamente esa edad. En psicogenealogía es una etapa de repetición posible: pareja o embarazo temprano, salidas bruscas de casa, decisiones apuradas. Lo que más protege es contarles la historia con palabras: «a tu edad yo…». Así pueden elegir en lugar de repetir.</article>
+    <article><h3>Astri, la segunda, llegada después de un varón</h3>El orden es Paolo (perdido en agosto de 1986), Astri (1989), Noelia (1990) y Leandro (1992). Astri es la primera hija viva y llega después del varón perdido. Pudo ocupar para su padre el lugar de ese hijo, lo que explica su oposición exacta con Ramón y el mandato de sostener. El siguiente varón recibe el nombre del padre. Fidel sí es primogénito (1989), y Silvana nace cinco años después.</article>
+    <article><h3>La generación 1989</h3>Astri, Fidel y Lucas nacen el mismo año. Fidel (22/2/1989) y Lucas (17/2/1989) se llevan 5 días y fueron concebidos casi juntos, entre mayo y junio de 1988. Para el inconsciente de Astri son casi gemelos: el mismo lugar ocupado dos veces.</article>
+    <article><h3>Los padres de Fidel: ella 8 años mayor</h3>Elvira nace en 1953 y Ernesto en 1961. Cuando nació Fidel, ella tenía 35 y él 27. Ernesto además nace cerca de la fecha de concepción de Elvira, el mismo patrón que Sonia con Ramón. Por edad y por fecha, Elvira puede ocupar un lugar algo materno en esa pareja. Fidel lo repite: elige parejas con los nombres de su madre y de su abuela, y con Astri queda del lado del que es sostenido.</article>
+    <article><h3>Vidas paralelas</h3>Los dos fueron padres por primera vez en 2008, ella a los 18 y él a los 19. María Pía y Milton son de la misma edad: los dos primogénitos de la familia ensamblada son pares, lo que puede traer complicidad o comparación. A los 28 años, Astri y Lucas tuvieron a María del Pilar. Fidel tuvo a Joaquín a los 29, casi a la misma edad en que Ramón tuvo a Astri (30).</article>
+  </div>
+  <h3 style="margin-top:28px">Concepciones que caen en fechas de la familia</h3>
+  <p class="mut small">Ventana estimada entre «9 meses antes» y 40 semanas de embarazo. Con las semanas reales se vuelve exacta.</p>
+  <div class="scroll"><table class="stack conc"><thead><tr><th>Quién</th><th>Concebido/a</th><th>Qué fecha toca</th></tr></thead><tbody>
+    <tr><td>Zoe</td><td>13 a 22/7/2011</td><td>El cumpleaños 22 de Astri (21/7/2011), doce años antes de que Fidel y Astri empezaran a hablar.</td></tr>
+    <tr><td>María del Pilar</td><td>14 a 21/2/2017</td><td>El cumpleaños 28 de su padre Lucas (17/2) y, al día siguiente del cierre de la ventana, el de Fidel (22/2), seis años antes de conocerse.</td></tr>
+    <tr><td>Rebeca</td><td>13 a 22/7/2023</td><td>La fecha probable de parto de Tadeo y el cumpleaños de Astri (21/7/2023). Además nace el mismo día que Zoe (13/4).</td></tr>
+    <tr><td>Milton</td><td>27/12/2007 a 5/1/2008</td><td>El cumpleaños 17 de Noelia, hermana de Astri (27/12/2007).</td></tr>
+    <tr><td>Joaquín</td><td>9 a 18/4/2018</td><td>Con 38 semanas reales, el 1/5/2018: cumpleaños 54 de Sonia, la madre de Astri.</td></tr>
+    <tr><td>Silvana</td><td>28/4 a 7/5/1993</td><td>El cumpleaños 29 de Sonia (1/5/1993), la futura consuegra.</td></tr>
+    <tr><td>Ramón</td><td>19 a 28/4/1958</td><td>Sonia, su futura esposa, nace el 1/5: la pareja de origen de Astri también tiene un cruce.</td></tr>
+    <tr><td>Fidel y Lucas</td><td>22/5 a 1/6 y 17 a 27/5/1988</td><td>Concebidos con días de diferencia. Además, María Pía nace el 6/6, cerca de la concepción de Fidel.</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<style>
+.mtx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:12px}
+.mtx article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.mtx article.j{border:2px solid var(--gold)}
+.mtx table{font-size:15px}.mtx td:first-child{color:var(--mut);white-space:nowrap}.mtx td:nth-child(2){font-weight:700;text-align:right;white-space:nowrap}
+</style>
+<section class="band" id="matriz" style="background:var(--ext)"><div class="wrap">
+  <h2>Capa complementaria: la Matriz del Destino</h2>
+  <p>Los cinco puntos de base de cada uno, calculados con su fecha completa: el día (A), el mes (B), la suma de los dígitos del año (C), la suma de esos tres (D) y el centro (E), siempre reducidos a un arcano del 1 al 22. La matriz de la pareja sale de sumar punto por punto las dos.</p>
+  <div class="mtx">
+    <article><h3>Astri · 21/7/1989</h3><table><tbody>
+      <tr><td>A · día</td><td>21</td><td>El Mundo</td></tr><tr><td>B · mes</td><td>7</td><td>El Carro</td></tr><tr><td>C · año</td><td>9</td><td>El Ermitaño</td></tr><tr><td>D</td><td>10</td><td>La Rueda de la Fortuna</td></tr><tr><td>E · centro</td><td>11</td><td>La Fuerza</td></tr></tbody></table></article>
+    <article><h3>Fidel · 22/2/1989</h3><table><tbody>
+      <tr><td>A · día</td><td>22</td><td>El Loco</td></tr><tr><td>B · mes</td><td>2</td><td>La Papisa</td></tr><tr><td>C · año</td><td>9</td><td>El Ermitaño</td></tr><tr><td>D</td><td>6</td><td>El Enamorado</td></tr><tr><td>E · centro</td><td>12</td><td>El Colgado</td></tr></tbody></table></article>
+    <article class="j"><h3>La pareja</h3><table><tbody>
+      <tr><td>A</td><td>7</td><td>El Carro</td></tr><tr><td>B</td><td>9</td><td>El Ermitaño</td></tr><tr><td>C</td><td>18</td><td>La Luna</td></tr><tr><td>D</td><td>16</td><td>La Torre</td></tr><tr><td>E · centro</td><td>5</td><td>El Papa</td></tr></tbody></table></article>
+  </div>
+  <p style="margin-top:18px">Lo que dialoga con el árbol: los dos comparten el 9 en el punto del año, la energía del que carga solo. El centro de Astri es la Fuerza (11), el de quien sostiene. El de Fidel es el Colgado (12), el de quien espera y deja que las cosas lleguen. Es el mismo encaje que muestra el árbol: ella empuja y sostiene, él fluye por ciclos. El centro de la pareja es el Papa (5), el arcano de los valores, el orden y lo que se transmite.</p>
+  <p class="small mut">La lectura detallada de cada punto, el canal de pareja y los programas kármicos sigue el manual de la Matriz que ustedes usan. Si nos pasan cómo se calculan y qué significa cada punto, los sumamos a esta sección.</p>
+</div></section>
+
+
+<section class="band" id="ensamblada"><div class="wrap">
+  <h2>El orden en una familia ensamblada</h2>
+  <p>Cinco hijos nacidos de cuatro progenitores distintos, dos embarazos de Astri que no llegaron a término y ningún hijo en común: no hay un hijo que «funda» los dos clanes. Por eso el orden de los lugares pesa más que en otras familias.</p>
+  <div class="ord">
+    <article><h3>Primero en el tiempo</h3>Mauricio Leandro, Lucas Omar, María Rosa y Saray llegaron antes y son los padres y madres de los hijos. Merecen un lugar de respeto, aunque la relación haya terminado. Si se los excluye, los hijos los defienden en silencio, a veces con síntomas o con rechazo a la pareja nueva.</article>
+    <article><h3>Cada progenitor con sus hijos</h3>La autoridad directa sobre María Pía y María del Pilar es de Astri y de sus padres. Sobre Milton, Zoe y Joaquín, de Fidel y de sus madres. El otro miembro de la pareja acompaña, cuida y pone las reglas de la casa, pero no reemplaza a nadie.</article>
+    <article><h3>La pareja sostiene la casa</h3>El único lugar legítimo de Fidel frente a las hijas de Astri, y de Astri frente a los hijos de Fidel, es ser <em>la pareja</em> del padre o de la madre. La autoridad nace de ahí y no de hacer de padre o de madre.</article>
+    <article><h3>No triangular a los espejos</h3>María del Pilar refleja a Fidel, y Zoe refleja a Astri. En esas dos chicas es fácil descargar tensiones que son de la pareja. Lo de la pareja se habla entre Astri y Fidel.</article>
+    <article><h3>Dar y tomar en equilibrio</h3>Si Astri sostiene la casa, la economía y la crianza, la pareja se desequilibra. Fidel necesita aportar a su manera y en sus tiempos, y Astri necesita dejar espacio para que ese aporte llegue.</article>
+    <article><h3>Una señal sana</h3>Ningún hijo nacido cae en la fecha ni en oposición a su padre o a su madre (falta confirmarlo con María Rosa y Saray): los hijos no ocupan el lugar de pareja de nadie. María del Pilar fue concebida en el cumpleaños de Lucas, y eso la une a su padre sin ponerla en otro lugar. Si los adultos se ordenan, los chicos descansan.</article>
+  </div>
+</div></section>
+
+<section class="band" id="reparacion" style="background:var(--ext)"><div class="wrap">
+  <h2>Actos de reparación</h2>
+  <p>Conviene hacerlos de a uno, con días de diferencia, y en lo posible acompañados por un facilitador de constelaciones. Se dicen en voz alta, despacio y de pie. Primero se ordena lo propio y después lo compartido.</p>
+
+  <details open><summary>1 · Astri devuelve el lugar al padre (19/1)</summary>
+  <ol>
+    <li>En el piso, un papel «Papá, Ramón Orlando, 19/1» y al lado otro «Mamá, Sonia Edith». Astri sostiene en los brazos algo pesado (una piedra, un libro grueso), que representa la carga que tomó.</li>
+    <li>Frente al papel del padre:<blockquote>Papá, durante mucho tiempo ocupé un lugar que no era mío. Por amor tomé tu carga: sostener, proveer, decidir.</blockquote></li>
+    <li>Detrás del padre, un papel «Blanca Rosa»:<blockquote>Papá, antes de vos hubo una hermana, Blanca Rosa, que murió muy chiquita. La veo y le doy su lugar. Yo no soy ella: soy tu hija.</blockquote></li>
+    <li>Agrega a la izquierda de los padres un papel «Paolo»:<blockquote>Papá, mamá: antes de mí hubo un hijo, Paolo. Él es el primero. Yo soy la segunda, sólo su hija. No ocupo su lugar.</blockquote></li>
+    <li>Apoya el peso frente al papel del padre:<blockquote>Esto es tuyo. Vos sos el grande y yo soy la pequeña. Soy sólo tu hija.</blockquote></li>
+    <li>Mirando el papel de la madre:<blockquote>Mamá, vos sos la única mujer para papá. Me corro del medio. Llevo tu nombre, Edith, con amor, y mi vida de mujer es mía.</blockquote></li>
+    <li>Da dos pasos atrás, gira hacia adelante (con los padres a la espalda) y mira un papel que dice «Fidel, 22/2»:<blockquote>Ahora estoy en mi lugar de mujer. No busco en vos a mi padre y dejo de hacer de hombre que resuelve todo. Te miro de igual a igual.</blockquote></li>
+    <li>Guarda los papeles de los padres junto a los recuerdos de la familia de origen y se lava la cara con agua fresca: «Cada uno en su lugar».</li>
+  </ol></details>
+
+  <details><summary>2 · Astri separa al hermano de sus parejas (29/2 · Leandro)</summary>
+  <ol>
+    <li>Dos papeles separados por al menos un metro: «Mi hermano, Leandro Ramón, 29/2» y «Mi pareja, Fidel Agustín, 22/2». Si quiere, un tercero, aparte: «Mauricio Leandro».</li>
+    <li>Detrás del hermano, un papel «Tío Oscar, 26/2»:<blockquote>Tío Oscar, vos sos el hermano mayor de mi papá. Te dejo en tu lugar. Los hombres que elijo no tienen que ser vos.</blockquote></li>
+    <li>Frente al hermano:<blockquote>Vos sos mi hermano. Tenemos los mismos padres. Te quiero en tu lugar de hermano y dejo de cuidarte. Tu destino es tuyo y confío en tu fuerza.</blockquote></li>
+    <li>Frente a Mauricio Leandro:<blockquote>Vos no sos mi hermano. Sos el padre de María Pía. Gracias por ella. Lo que fue entre nosotros queda en su lugar.</blockquote></li>
+    <li>Frente a Fidel:<blockquote>Vos no sos mi hermano ni de mi sangre. Sos un hombre adulto, hijo de tus padres. Dejo de rescatarte y te elijo como hombre.</blockquote></li>
+    <li>El papel del hermano va con los recuerdos de la familia de origen. Un objeto de la pareja va al dormitorio.</li>
+  </ol></details>
+
+  <details><summary>3 · Fidel devuelve el lugar a la madre y a la hermana (Rosa · Mariel)</summary>
+  <ol>
+    <li>Tres papeles: «Mamá, Elvira Rosa, 10/9», «Mi hermana, Silvana Mariel, 28/1» y, enfrente y a cierta distancia, «Astri, 21/7».</li>
+    <li>Frente a la madre:<blockquote>Mamá, vos sos mi única madre. Lo que recibí de vos es suficiente. Ninguna mujer de mi vida tiene que darme lo que vos me diste, ni lo que me faltó. Dejo de buscarte en mis parejas.</blockquote></li>
+    <li>Frente a la hermana:<blockquote>Vos sos mi hermana y quedás en ese lugar. Mi pareja no es mi hermana.</blockquote></li>
+    <li>Toma la fuerza del padre: imagina a Ernesto Gerardo (20/12) detrás, con una mano en su espalda.<blockquote>Papá, tomo de vos mi fuerza de hombre.</blockquote></li>
+    <li>Gira hacia Astri:<blockquote>Vos no sos mi madre ni mi hermana. Sos mi mujer. Me hago cargo de mi parte, a mi manera y con mi fuerza.</blockquote></li>
+  </ol></details>
+
+  <details><summary>4 · Honrar a los progenitores anteriores (los dos juntos)</summary>
+  <ol>
+    <li>Cuatro papeles en semicírculo: Mauricio Leandro, Lucas Omar, María Rosa y Saray. Delante de cada uno, el nombre de sus hijos.</li>
+    <li>Astri:<blockquote>Mauricio Leandro, Lucas Omar: gracias por María Pía y por María del Pilar. Ustedes son sus padres y tienen ese lugar en mi corazón. Fidel no ocupa su lugar.</blockquote></li>
+    <li>Fidel:<blockquote>María Rosa, gracias por Milton y por Zoe. Saray, gracias por Joaquín. Ustedes son sus madres. Astri no ocupa su lugar.</blockquote></li>
+    <li>Los dos, tomados de la mano:<blockquote>Ustedes llegaron primero. Nosotros venimos después y respetamos lo que fue. Nuestra casa tiene lugar para todos los hijos.</blockquote></li>
+  </ol></details>
+
+  <details><summary>5 · Frases para los hijos (si la edad lo permite, o en voz interior)</summary>
+  <blockquote>Para María Pía y María del Pilar, de Fidel: «Yo no soy tu papá; soy el hombre de tu mamá. Tu papá es tu papá y está bien quererlo».</blockquote>
+  <blockquote>Para Milton, Zoe y Joaquín, de Astri: «Yo no soy tu mamá; soy la mujer de tu papá. Tu mamá es la correcta para vos».</blockquote>
+  <blockquote>Para Zoe y María del Pilar, los dos: «Lo de los grandes lo resolvemos los grandes. Vos sos libre de ser vos».</blockquote>
+  </details>
+  <details><summary>6 · Dar lugar a los hijos que no nacieron (Astri, y Fidel a su lado)</summary>
+  <ol>
+    <li>En el piso, un papel por cada uno: «Ethan» y «Tadeo». Astri se para frente a los papeles y Fidel, un paso detrás de ella.</li>
+    <li>A Ethan:<blockquote>Ethan, sos mi hijo. Te veo y te doy un lugar en mi corazón. Lo que pasó lo llevo yo como tu madre. Vos quedás en paz.</blockquote></li>
+    <li>A Tadeo:<blockquote>Tadeo, llegabas en mi fecha. Te veo como mi hijo y no como mi doble. Te doy tu lugar y te dejo ir con amor. Yo me quedo en la vida.</blockquote></li>
+    <li>Mirando a María del Pilar, o a un papel con su nombre:<blockquote>Antes de vos hubo un hermano, Ethan. Él tiene su lugar y vos el tuyo. No tenés que vivir por él.</blockquote></li>
+    <li>Astri gira hacia Fidel:<blockquote>Antes de vos hubo hijos que no nacieron. Les doy su lugar para que nosotros tengamos el nuestro.</blockquote>Fidel:<blockquote>Los respeto. Me quedo a tu lado como tu hombre.</blockquote></li>
+    <li>Durante 7 noches seguidas, una vela encendida y las manos en el pecho: «Te honro. Te libero. Me quedo con el amor». También se puede plantar algo en su nombre. Lo importante es que los hijos queden nombrados, no escondidos.</li>
+  </ol></details>
+  <details><summary>7 · Prácticas para el cuerpo (Sistema Raíz y Alas)</summary>
+  <p>Los actos anteriores trabajan con la palabra. Estas prácticas, tomadas de su manual de Raíz y Alas, los llevan al cuerpo:</p>
+  <ol>
+    <li><b>Encarnación, para el deseo y el estrés.</b> Cuando Astri se nota en modo «jefa que resuelve todo» y lejos de su cuerpo, el manual propone el protocolo de los Símbolos 5 (sexualidad, energía vital) y 6 (raíz, seguridad y presencia), con la alineación previa de cuerpo, mente y espíritu.</li>
+    <li><b>Merecimiento, 7 días.</b> Cada noche, escribir algo que se recibió sin tener que ganarlo con esfuerzo.</li>
+    <li><b>Corte con agua, 3 días.</b> Después de los actos con las parejas anteriores y con los duelos, una ducha consciente con las manos en el plexo: «Vuelvo a mí. Me elijo». Así no quedan memorias activas en el espacio de la pareja actual.</li>
+    <li><b>Vela de 7 noches.</b> Para Paolo, Blanca Rosa, Ethan y Tadeo, como en el acto 6: «Te honro. Te libero. Me quedo con el amor».</li>
+  </ol></details>
+</div></section>
+
+<section class="band" id="personas"><div class="wrap">
+  <h2>Las personas del sistema</h2>
+  <p class="mut">Al tocar una tarjeta, el tapiz de arriba muestra sus hilos. El arcano corresponde al día de nacimiento (tarot de Marsella) y es una capa complementaria.</p>
+  <div id="people"></div>
+</div></section>
+
+<section class="band" id="cruces" style="background:var(--ext)"><div class="wrap">
+  <h2>Todos los cruces, calculados</h2>
+  <p class="mut">El cálculo se hace en la página con las fechas de arriba. Los cruces aparecen ordenados de más a menos intensos.</p>
+  <div class="tools"><label for="who">Persona:</label><select id="who"><option value="">Todas</option></select><span id="count" class="mut small"></span></div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Intensidad</th><th>Vínculo</th><th>Tipo</th><th>Cálculo</th><th>Lectura</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="correcciones"><div class="wrap">
+  <h2>Tres cruces que ustedes sienten y dependen de la gestación</h2>
+  <p>La regla de «9 meses antes» es una convención: la concepción real depende de cuántas semanas duró cada embarazo. Los tres cruces que se ven con fuerza en la dinámica de la pareja aparecen en el tapiz con línea de puntos gris («Observado») hasta confirmarlos por fecha:</p>
+  <ul class="corr">
+    <li><b>Joaquín (9/1) ↔ Sonia (1/5).</b> Con la convención quedan a 22 días. Pero si Joaquín nació con unas 38 semanas, algo muy común, su concepción cae justo el 1/5. Es el más probable de confirmar.</li>
+    <li><b>Astri (21/7) ↔ Ernesto (20/12).</b> Sólo se confirma por fecha si Astri fue sietemesina (unas 32 semanas): entonces su concepción cae en el cumpleaños del padre de Fidel. Con un embarazo a término quedan a casi dos meses.</li>
+    <li><b>Fidel (22/2) ↔ Sonia (1/5).</b> Por fecha no se puede confirmar: haría falta un embarazo de 44 semanas. El enlace llega por otro camino: Sonia nace justo en la fecha de concepción de Silvana, la hermana de Fidel. Además, María Emilia y Matías, las parejas de los hermanos de Astri, se enlazan con los padres de Fidel: las dos familias se buscan.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="lectura" style="background:var(--ext)"><div class="wrap">
+  <h2>Cómo se lee este mapa</h2>
+  <p>En psicogenealogía, el inconsciente familiar «confunde» a dos personas cuando sus fechas o nombres coinciden. Si una de ellas es la pareja y la otra un familiar directo, el inconsciente registra un <strong>incesto simbólico</strong>: el vínculo se vuelve fraterno, filial o parental, y eso suele apagar el deseo, cargar a uno de los dos o trabar los proyectos en común.</p>
+  <div class="crit">
+    <div style="--c:var(--fe)"><strong>Misma fecha.</strong> Las dos personas cumplen años con menos de 10 días de diferencia: son «dobles».</div>
+    <div style="--c:var(--co)"><strong>Fecha de concepción.</strong> Una persona nace cerca de la fecha en que fue concebida la otra. Se estima entre «9 meses antes» y 40 semanas de embarazo, o de forma exacta si se cargan las semanas reales.</div>
+    <div style="--c:var(--op)"><strong>Oposición.</strong> Las fechas están a 6 meses: polos opuestos del año que se buscan y se espejan.</div>
+    <div style="--c:var(--no)"><strong>Nombre.</strong> Una persona lleva el nombre (o una variante) de otra: hereda su lugar o su historia.</div>
+  </div>
+  <div class="lvl"><span><b>Muy fuerte:</b> 0–3 días</span><span><b>Fuerte:</b> 4–7 días</span><span><b>Presente:</b> 8–10 días</span><span><b>Débil:</b> 11–12 días (fuera del rango clásico, sólo como resonancia)</span></div>
+  <p class="small mut" style="margin-top:16px">Sin años de nacimiento las fechas de concepción son aproximadas (más o menos una semana). Este es un mapa simbólico para que ustedes reflexionen como pareja; no es un diagnóstico ni reemplaza un acompañamiento terapéutico.</p>
+</div></section>
+
+<section class="band" id="faltan"><div class="wrap">
+  <h2>Datos que faltan para completar el mapa</h2>
+  <div class="need">
+    <div><b>El día de la pérdida de Paolo</b><br>Sabemos que fue en agosto de 1986. El día exacto permite ver si coincide con el nacimiento de Mauricio (26/8) o con el cumpleaños de la bisabuela Asunción (15/8).</div>
+    <div><b>El año de Lucas, el padre de Tadeo</b><br>Si es de 1987, fue concebido justo cuando se perdió Paolo.</div>
+    <div><b>Sobre Ethan</b><br>El mes aproximado en que terminó el embarazo y, si se sabe, la fecha probable de parto.</div>
+    <div><b>Blanca Rosa</b><br>Fecha de nacimiento y de muerte, y qué edad tenía. Cómo se vivió el accidente en la familia y si alguien cargó con culpa. Y los nombres de las abuelas por las que la llamaron, que son bisabuelas paternas de Astri.</div>
+    <div><b>Quién fue Oscar</b><br>¿Vive? ¿Qué lugar tuvo en la familia, qué se dice de él? ¿Hubo algo trágico, excluido o idealizado? Su fecha organiza todas las parejas de Astri.</div>
+    <div><b>La edad de Liboria en 1959</b><br>Su año de nacimiento, para saber qué edad tenía cuando nació Rosario María. Y si en la familia se sabe o fue un secreto.</div>
+    <div><b>Años de los abuelos y los tíos de Astri</b><br>De Waldo, Carmen, Omar Reyes, Liboria, Oscar, Liliana y Alicia del Rosario.</div>
+    <div><b>El día exacto de María Rosa (junio) y de Saray (principios de diciembre)</b><br>En sus fichas del árbol están los hilos posibles según el día. En los dos casos, una parte del mes las enlaza con la madre de Fidel por fecha, y eso confirmaría el patrón madre/pareja.</div>
+    <div><b>Semanas de gestación</b><br>Sobre todo de Joaquín, Astri y Fidel: si hubo prematuros, cesáreas programadas o embarazos pasados de término. Se cargan en la ficha de cada persona y el mapa recalcula.</div>
+    <div><b>Años de las muertes</b><br>De Waldo, Carmen, Liboria y Omar. Con el año se ve quién nació o fue concebido después de cada muerte, y qué edad tenía Astri.</div>
+    <div><b>Los padres a los 37</b><br>Qué les pasó a Ramón, Sonia, Ernesto y Elvira alrededor de los 37 años, la edad que hoy tienen Astri y Fidel.</div>
+    <div><b>Fechas de los abuelos de Fidel</b><br>Ramón del Carmen Concha, Sara Dora Lazarte, Silenio Acuña y Benedicta del Valle Gómez, y sus otros hijos, si los hubo.</div>
+    <div><b>Inicio y fin de las uniones anteriores</b><br>Con Mauricio, Lucas Omar, Lucas, María Rosa y Saray. A veces una pareja nueva empieza en el aniversario de un corte o de un duelo.</div>
+    <div><b>El clima de cada gestación</b><br>Si cada embarazo (de Astri, de Fidel y de los hijos) fue buscado o inesperado, y si había un duelo o una crisis en ese momento.</div>
+    <div><b>Fidel después de la muerte de su madre</b><br>Cuándo empezó su unión con Saray y cuándo terminó la de María Rosa, para ver si alguna de esas parejas llega en el duelo por Elvira (16/10/2015).</div>
+    <div><b>Otros duelos</b><br>Si hubo más muertes tempranas, embarazos perdidos o personas de las que no se habla, en cualquiera de las dos familias.</div>
+    <div><b>El origen de los nombres</b><br>¿Por qué «Astri»? ¿Quién eligió cada nombre y en honor de quién? ¿Hubo novios o novias anteriores con nombres de la familia?</div>
+  </div>
+  <div class="savebox"><h3>Guardar su trabajo</h3><p class="small">Las semanas de gestación que carguen y las señales que marquen quedan guardadas sólo en este navegador. Para pasarlas a otro celular o compu, copien sus datos acá y péguenlos allá.</p>
+  <div class="tools"><button class="btn" id="exp" type="button">Copiar mis datos</button><button class="btn" id="impb" type="button">Cargar datos pegados</button><span id="expmsg" class="small mut" aria-live="polite"></span></div>
+  <textarea id="imp" rows="3" placeholder="Pegá acá los datos copiados desde otro dispositivo" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></textarea></div>
+</div></section>
+
+<footer>Mapa simbólico para la reflexión de la pareja. La psicogenealogía y las constelaciones familiares son herramientas de exploración personal, no un diagnóstico clínico: ante un malestar persistente, conviene un acompañamiento profesional.</footer>
+
+<script>
+{
+const C={fecha:'var(--fe)',concepcion:'var(--co)',oposicion:'var(--op)',nombre:'var(--no)',obs:'var(--ob)',muerte:'var(--mu)'};
+const TN={fecha:'Misma fecha',concepcion:'Concepción',oposicion:'Oposición',nombre:'Nombre',obs:'Observado',muerte:'Aniversario de muerte'};
+const P=[
+ {id:'waldo',n:'Waldo',r:'Abuelo paterno de Astri',c:'ella',s:'m',d:20,m:10,x:328,y:190,dead:1,dd:23,dm:3,sr:'abuelo'},
+ {id:'carmen',n:'Carmen',r:'Abuela paterna de Astri',c:'ella',s:'f',d:26,m:3,x:440,y:190,dead:1,dd:22,dm:11,sr:'abuela'},
+ {id:'oscar',n:'Oscar',r:'Tío paterno de Astri, hijo mayor de Waldo y Carmen (hacia 1952, 7 años mayor que Ramón)',c:'ella',s:'m',d:26,m:2,y0:1952,x:160,y:330,sr:'tío mayor'},
+ {id:'hnaf',n:'Blanca Rosa',r:'Hermana de Ramón, entre Oscar y Ramón. Murió muy pequeña en un accidente doméstico. Llevaba el nombre de sus abuelas.',c:'ella',s:'f',dead:1,x:272,y:330,sr:'murió pequeña'},
+ {id:'liliana',n:'Liliana',r:'Tía paterna de Astri, nacida después de Ramón',c:'ella',s:'f',d:22,m:11,x:384,y:330,sr:'tía'},
+ {id:'rosario',n:'Alicia del Rosario',r:'Tía paterna de Astri, la menor',c:'ella',s:'f',d:25,m:7,x:496,y:330,dead:1,dd:25,dm:1,sr:'tía menor'},
+ {id:'asuncion',n:'Asunción',r:'Bisabuela materna de Astri, madre de Liboria',c:'ella',s:'f',d:15,m:8,x:720,y:60,sr:'bisabuela'},
+ {id:'oviedo',n:'Aníbal Oviedo',r:'Bisabuelo materno de Astri, padre de Liboria y también padre de Rosario María (incesto)',c:'ella',s:'m',d:21,m:7,x:832,y:60,sr:'bisabuelo'},
+ {id:'omarr',n:'Omar Reyes',r:'Abuelo materno de Astri, padre de Sonia',c:'ella',s:'m',d:5,m:1,x:664,y:190,dead:1,dd:1,dm:8,sr:'abuelo'},
+ {id:'liboria',n:'Liboria',r:'Abuela materna de Astri, hija de Asunción y de Aníbal Oviedo',c:'ella',s:'f',d:8,m:11,x:776,y:190,dead:1,dd:9,dm:7,sr:'abuela'},
+ {id:'rosariom',n:'Rosario María',r:'Tía materna de Astri, primera hija de Liboria (1959): hija de Liboria y del padre de Liboria, Aníbal Oviedo (incesto)',c:'ella',s:'f',d:7,m:11,y0:1959,x:888,y:330,sr:'tía materna'},
+ {id:'ramon',n:'Ramón Orlando',r:'Padre de Astri, tercero de cinco hermanos',c:'ella',s:'m',d:19,m:1,y0:1959,x:608,y:330,sr:'padre de Astri'},
+ {id:'sonia',n:'Sonia Edith',r:'Madre de Astri',c:'ella',s:'f',d:1,m:5,y0:1964,x:720,y:330,sr:'madre de Astri'},
+ {id:'paolo',n:'Paolo',r:'Primer hijo de Sonia y Ramón: un varón que se perdió en agosto de 1986',lbl:'se perdió 8/1986',c:'ella',s:'m',nb:1,x:384,y:470,sr:'no nació'},
+ {id:'leandro',n:'Leandro Ramón',r:'Hermano menor de Astri',c:'ella',s:'m',d:29,m:2,y0:1992,x:272,y:470,sr:'hermano menor'},
+ {id:'memilia',n:'María Emilia',r:'Pareja de Leandro, cuñada de Astri',c:'ext',s:'f',d:13,m:9,x:160,y:470,sr:'pareja de Leandro'},
+ {id:'rebeca',n:'Rebeca',r:'Hija de Leandro y María Emilia, sobrina de Astri',c:'ella',s:'f',d:13,m:4,y0:2024,x:216,y:750,sr:'sobrina'},
+ {id:'matias',n:'Matías',r:'Pareja de Noelia, cuñado de Astri',c:'ext',s:'m',d:15,m:6,y0:1987,x:496,y:470,sr:'pareja de Noelia'},
+ {id:'noelia',n:'Noelia María',r:'Hermana de Astri',c:'ella',s:'f',d:27,m:12,y0:1990,x:608,y:470,sr:'hermana'},
+ {id:'astri',n:'Astri Edith',r:'Esposa',c:'ella',s:'f',d:21,m:7,y0:1989,x:760,y:470,sr:'esposa'},
+ {id:'fidel',n:'Fidel Agustín',r:'Esposo',c:'el',s:'m',d:22,m:2,y0:1989,x:920,y:470,sr:'esposo'},
+ {id:'silvana',n:'Silvana Mariel',r:'Hermana de Fidel',c:'el',s:'f',d:28,m:1,y0:1994,x:1240,y:470,sr:'hermana de Fidel'},
+ {id:'ramondc',n:'Ramón del Carmen Concha',r:'Abuelo paterno de Fidel, padre de Ernesto',c:'el',s:'m',x:960,y:190,sr:'abuelo'},
+ {id:'saradora',n:'Sara Dora Lazarte',r:'Abuela paterna de Fidel, madre de Ernesto',c:'el',s:'f',x:1072,y:190,sr:'abuela'},
+ {id:'silenio',n:'Silenio Acuña',r:'Abuelo materno de Fidel, padre de Elvira',c:'el',s:'m',x:1184,y:190,sr:'abuelo'},
+ {id:'benedicta',n:'Benedicta del Valle Gómez',r:'Abuela materna de Fidel, madre de Elvira',c:'el',s:'f',x:1296,y:190,sr:'abuela'},
+ {id:'ernesto',n:'Ernesto Gerardo',r:'Padre de Fidel',c:'el',s:'m',d:20,m:12,y0:1961,x:1016,y:330,sr:'padre de Fidel'},
+ {id:'elvira',n:'Elvira Rosa',r:'Madre de Fidel',c:'el',s:'f',d:10,m:9,y0:1953,x:1240,y:330,dead:1,dd:16,dm:10,dy:2015,sr:'madre de Fidel'},
+ {id:'mauricio',n:'Mauricio Leandro',r:'Padre de María Pía',c:'ext',s:'m',d:26,m:8,y0:1986,x:400,y:610,sr:'padre de Pía'},
+ {id:'lucas',n:'Lucas Omar',r:'Padre de María del Pilar y de Ethan',c:'ext',s:'m',d:17,m:2,y0:1989,x:576,y:610,sr:'padre de Pilar'},
+ {id:'lucas2',n:'Lucas',r:'Pareja de Astri, padre de Tadeo (nacido el 24/5 de 1986 o 1987; si es de 1987, fue concebido a fines de agosto de 1986, cuando se perdió Paolo)',c:'ext',s:'m',d:24,m:5,x:760,y:610,sr:'padre de Tadeo'},
+ {id:'mrosa',n:'María Rosa',r:'Madre de Milton y Zoe',c:'ext',s:'f',mo:6,r0:1,r1:30,x:1000,y:610,sr:'madre Milton y Zoe'},
+ {id:'saray',n:'Saray',r:'Madre de Joaquín',c:'ext',s:'f',mo:12,r0:1,r1:14,x:1200,y:610,sr:'madre de Joaquín'},
+ {id:'pia',n:'María Pía Gianella',r:'Hija de Astri y Mauricio Leandro',c:'ella',s:'f',d:6,m:6,y0:2008,x:400,y:750,sr:'hija de Astri'},
+ {id:'ethan',n:'Ethan',r:'Hijo de Astri y Lucas Omar que no nació (hacia 2015-2016)',c:'ella',s:'m',nb:1,x:520,y:750,sr:'no nació',lbl:'hacia 2015-16'},
+ {id:'pilar',n:'María del Pilar',r:'Hija de Astri y Lucas Omar',c:'ella',s:'f',d:14,m:11,y0:2017,x:632,y:750,sr:'hija de Astri'},
+ {id:'bebe23',n:'Tadeo',r:'Hijo de Astri y Lucas que no nació: el embarazo terminó en enero de 2023. Fecha probable de parto: 21/7/2023',c:'ella',s:'u',nb:1,fpp:1,ga:40,d:21,m:7,y0:2023,x:760,y:750,sr:'no nació'},
+ {id:'milton',n:'Milton Benjamín',r:'Hijo de Fidel y María Rosa',c:'el',s:'m',d:27,m:9,y0:2008,x:940,y:750,sr:'hijo de Fidel'},
+ {id:'zoe',n:'Zoe Agustina',r:'Hija de Fidel y María Rosa',c:'el',s:'f',d:13,m:4,y0:2012,x:1060,y:750,sr:'hija de Fidel'},
+ {id:'joaquin',n:'Joaquín Amadeo',r:'Hijo de Fidel y Saray',c:'el',s:'m',d:9,m:1,y0:2019,x:1200,y:750,sr:'hijo de Fidel'}
+];
+const by=Object.fromEntries(P.map(p=>[p.id,p]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ARC={1:'El Mago',2:'La Papisa',3:'La Emperatriz',4:'El Emperador',5:'El Papa',6:'El Enamorado',7:'El Carro',8:'La Justicia',9:'El Ermitaño',10:'La Rueda de la Fortuna',11:'La Fuerza',12:'El Colgado',13:'Arcano sin nombre',14:'La Templanza',15:'El Diablo',16:'La Torre',17:'La Estrella',18:'La Luna',19:'El Sol',20:'El Juicio',21:'El Mundo',22:'El Loco'};
+const arc=d=>{let a=d>22?String(d).split('').reduce((s,c)=>s+ +c,0):d;return a+' · '+(ARC[a]||'')};
+const SIG=[[1,20,'Capricornio'],[2,19,'Acuario'],[3,20,'Piscis'],[4,20,'Aries'],[5,21,'Tauro'],[6,21,'Géminis'],[7,23,'Cáncer'],[8,23,'Leo'],[9,23,'Virgo'],[10,23,'Libra'],[11,22,'Escorpio'],[12,22,'Sagitario']];
+const NEXT=['Acuario','Piscis','Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio'];
+const sign=(d,m)=>{const [mm,cut,s]=SIG[m-1];return d<cut?s:NEXT[m-1]};
+const dim=m=>new Date(Date.UTC(2000,m,0)).getUTCDate();
+const ser=(d,m)=>Date.UTC(2000,m-1,d)/864e5;
+const shift=(d,m,k)=>{const mm=((m-1+k)%12+12)%12+1;return [Math.min(d,dim(mm)),mm]};
+const circ=(a,b)=>{const x=Math.abs(a-b)%366;return Math.min(x,366-x)};
+const dt=p=>p.d+'/'+p.m;
+const pl=g=>g===1?'1 día':g+' días';
+const full=p=>dt(p)+(p.y0?'/'+p.y0:'');
+const age=p=>{if(!p.y0)return '';const t=new Date();let a=t.getFullYear()-p.y0;if(t.getMonth()+1<p.m||(t.getMonth()+1===p.m&&t.getDate()<p.d))a--;return a+' años'};
+const sh=p=>({matias:'Matías',memilia:'María Emilia',oviedo:'Aníbal Oviedo',lucas:'Lucas Omar',rosario:'Alicia del Rosario',rosariom:'Rosario María',omarr:'Omar Reyes',hnaf:'Blanca Rosa',pia:'María Pía',pilar:'María del Pilar',mrosa:'María Rosa',bebe23:'Tadeo'})[p.id]||p.n.split(' ')[0];
+const R={
+ 'astri|ramon':'Padre/hija: Astri toma el mandato de sostén y autoridad del padre. Es el eje central del árbol.',
+ 'fidel|leandro':'Fidel en el lugar del hermano: complicidad y cuidado fraterno, reflejo de rescate, menos polaridad erótica.',
+ 'astri|silvana':'Astri en el lugar de la hermana de Fidel: vínculo de pares que le quita a ella el lugar de mujer.',
+ 'milton|noelia':'Exacto. El hijo de Fidel trae la vibración de la hermana de Astri: puente limpio entre los dos clanes.',
+ 'ernesto|milton':'El nieto lleva el linaje paterno de Fidel.',
+ 'elvira|pilar':'La hija menor de Astri es doble de la madre de Fidel: espejo directo del vínculo materno de él.',
+ 'fidel|pilar':'Fuerte resonancia entre padrastro e hijastra: afinidad o choque. Que Fidel no proyecte en ella a su madre.',
+ 'astri|zoe':'Espejo entre madrastra e hijastra: Zoe refleja la fuerza y la estructura de Astri.',
+ 'ramon|zoe':'Zoe se enlaza con el eje de autoridad del clan de Astri.',
+ 'joaquin|zoe':'Medio hermanos por parte de Fidel, de madres distintas: Zoe nace cerca de la concepción de Joaquín. Muy entrelazados.',
+ 'leandro|pia':'Se suma al nombre de su padre, Mauricio Leandro: el hilo «Leandro» llega a María Pía.',
+ 'silvana|sonia':'Lo femenino de los dos clanes se toca: la madre de Astri y la hermana de Fidel.',
+ 'ernesto|noelia':'Puente entre clanes: la hermana de Astri y el padre de Fidel.',
+ 'ramon|silvana':'El padre de Astri y la hermana de Fidel, en la misma franja del año.',
+ 'elvira|sonia':'Las dos madres se miran de frente: la pareja puede quedar entre dos estilos maternos.',
+ 'astri|sonia':'Madre/hija débil por fecha, reforzado por el nombre Edith.',
+ 'fidel|elvira':'Madre/hijo: Fidel nace en la ventana de concepción de su madre. Se suma al nombre Rosa de su primera pareja.',
+ 'ramon|sonia':'Sonia nace en la fecha de concepción de Ramón: en la pareja de los padres de Astri, ella pudo ocupar un lugar materno para él. Vale preguntar cómo era ese vínculo.',
+ 'joaquin|ramon':'Mismo signo y franja que Ramón, el padre de Astri.',
+ 'joaquin|milton':'Joaquín nace cerca de la concepción de Milton: los dos varones de Fidel, muy enlazados.',
+ 'fidel|pia':'María Pía nace cerca de la concepción de Fidel: la hija mayor de Astri también está enlazada con él.',
+ 'noelia|zoe':'Zoe nace cerca de la concepción de Noelia, la hermana de Astri.',
+ 'leandro|pilar':'María del Pilar también toca el eje del hermano de Astri.',
+ 'lucas|pia':'María Pía nace cerca de la concepción de Lucas, la segunda pareja de su madre.',
+ 'astri|elvira':'Débil: la suegra nace cerca de la concepción de Astri.',
+ 'elvira|leandro':'El hermano de Astri, en oposición a la madre de Fidel.',
+ 'elvira|noelia':'Noelia nace cerca de la concepción de la madre de Fidel.',
+ 'joaquin|noelia':'Resonancia débil.',
+ 'elvira|liboria':'La madre de Fidel es doble de la abuela materna de Astri (2 días): para Astri, la suegra repite a la abuela.',
+ 'elvira|rosariom':'La madre de Fidel también cae a 3 días de la tía Rosario María, y Rosa/Rosario se repite en los nombres.',
+ 'liboria|rosariom':'Rosario María es doble de su madre Liboria (1 día).',
+ 'liboria|lucas':'Lucas Omar nace en la fecha de concepción de Liboria y lleva el nombre de su marido, Omar: ocupa el lugar del abuelo.',
+ 'lucas|rosariom':'Lucas Omar nace cerca de la concepción de Rosario María.',
+ 'milton|omarr':'Milton fue concebido en torno al cumpleaños de Omar Reyes, el abuelo materno de Astri.',
+ 'omarr|zoe':'Zoe nace en la fecha de concepción de Omar Reyes.',
+ 'joaquin|omarr':'Joaquín es doble del abuelo materno de Astri (4 días): los tres hijos de Fidel se enlazan con Omar.',
+ 'fidel|liboria':'Fidel nace cerca de la concepción de la abuela materna de Astri.',
+ 'fidel|rosariom':'Fidel nace cerca de la concepción de Rosario María.',
+ 'liboria|sonia':'Sonia, en oposición a su propia madre.',
+ 'rosariom|sonia':'Las medias hermanas, en oposición.',
+ 'noelia|omarr':'Noelia, cerca de la fecha de su abuelo Omar.',
+ 'liboria|pilar':'María del Pilar, cerca de la fecha de su bisabuela Liboria.',
+ 'pilar|rosariom':'María del Pilar, cerca de la fecha de su tía abuela Rosario María.',
+ 'elvira|pia':'María Pía fue concebida en torno al cumpleaños de Elvira, la madre de Fidel.',
+ 'elvira|ernesto':'Ernesto nace cerca de la concepción de su esposa Elvira: el mismo patrón que Sonia con Ramón.',
+ 'astri|oviedo':'Astri nace el mismo día que su bisabuelo Oviedo, padre de Liboria y también de Rosario María. Es el cruce más pesado del árbol: ver el eje 8.',
+ 'bebe23|oviedo':'La fecha probable de Tadeo era también la de Oviedo.',
+ 'oviedo|ramon':'Como Astri, en oposición a Ramón.','oviedo|zoe':'Zoe fue concebida en torno a esta fecha.',
+ 'oviedo|waldo':'Oviedo fue concebido en torno al cumpleaños de Waldo, igual que Astri.','oviedo|silvana':'Como Astri, en oposición a Silvana.',
+ 'liboria|oviedo':'Débil por fecha; el vínculo real entre padre e hija es el del eje 8.','oviedo|rosariom':'Rosario María nace cerca de la concepción de su padre, Oviedo.',
+ 'asuncion|liliana':'La tía Liliana nace en la fecha de concepción de Asunción.','asuncion|pilar':'María del Pilar nace en la fecha de concepción de su tatarabuela Asunción.',
+ 'asuncion|lucas':'Lucas Omar, en oposición a Asunción.','asuncion|fidel':'Fidel, en oposición a Asunción, la bisabuela de Astri.',
+ 'asuncion|sonia':'Asunción nace cerca de la concepción de su nieta Sonia.','asuncion|liboria':'Liboria nace cerca de la concepción de su madre.',
+ 'asuncion|rosario':'La tía Alicia del Rosario nace cerca de la concepción de Asunción.','asuncion|rosariom':'Rosario María nace cerca de la concepción de Asunción.',
+ 'rebeca|oviedo':'Rebeca fue concebida hacia el 21/7/2023: la fecha probable de Tadeo, el cumpleaños de Astri y el de Aníbal Oviedo.',
+ 'astri|rebeca':'Rebeca fue concebida en torno al cumpleaños de su tía Astri, el 21/7/2023, la fecha en que debía nacer Tadeo.',
+ 'bebe23|rebeca':'Rebeca fue concebida en la fecha probable de parto de Tadeo: la vida que no llegó por Astri llega por el hermano.',
+ 'rebeca|zoe':'Rebeca y Zoe cumplen el mismo día: la sobrina de Astri y la hija de Fidel.',
+ 'omarr|rebeca':'Rebeca nace en la fecha de concepción de su bisabuelo Omar Reyes, igual que Zoe.',
+ 'joaquin|rebeca':'Rebeca nace cerca de la concepción de Joaquín.','ramon|rebeca':'Rebeca nace cerca de la concepción de su abuelo Ramón.',
+ 'rebeca|waldo':'En oposición a su bisabuelo Waldo.','noelia|rebeca':'Cerca de la concepción de su tía Noelia.',
+ 'elvira|memilia':'La pareja de Leandro es doble de la madre de Fidel (3 días). Leandro es doble de Fidel: lo que para Fidel es la madre, para Leandro es la pareja.',
+ 'ernesto|memilia':'Ernesto nace en la fecha de concepción de María Emilia: la pareja de Leandro también se enlaza con el padre de Fidel.',
+ 'memilia|pia':'María Emilia nace en la fecha de concepción de María Pía.','memilia|noelia':'Noelia nace cerca de la concepción de María Emilia.',
+ 'astri|rosario':'Astri nace a 4 días de su tía Alicia del Rosario, la hermana menor de Ramón: otra vez la hija en el lugar de una hermana del padre.',
+ 'oviedo|rosario':'La tía paterna y el bisabuelo materno, en la misma franja que Astri.',
+ 'bebe23|rosario':'La fecha de Tadeo también cae a 4 días de la de su tía abuela.',
+ 'ramon|rosario':'Como Astri, la hermana menor de Ramón está en oposición a él.',
+ 'rosario|silvana':'La hermana de Fidel, en oposición a la tía de Astri.',
+ 'matias|memilia':'María Emilia nace cerca de la concepción de Matías: las parejas de los dos hermanos menores de Astri están enlazadas.',
+ 'ernesto|matias':'La pareja de Noelia, en oposición al padre de Fidel.',
+ 'elvira|matias':'La madre de Fidel nace cerca de la concepción de Matías. Como con la pareja de Leandro, la familia de Fidel aparece en las parejas de los hermanos de Astri.',
+ 'matias|milton':'Milton nace cerca de la concepción de Matías.',
+ 'leandro|matias':'Matías nace cerca de la concepción de Leandro: el cuñado en la franja del hermano.',
+ 'matias|pia':'Cerca de la fecha de María Pía.','matias|oscar':'En el límite del eje del tío Oscar.',
+ 'leandro|oscar':'Leandro es doble de su tío Oscar, el hijo mayor de Waldo y Carmen: el sobrino repite al tío.',
+ 'fidel|oscar':'Fidel nace a 4 días del tío Oscar: para Astri, su marido ocupa el lugar del tío mayor de la rama paterna.',
+ 'lucas|oscar':'Lucas Omar también cae en el eje del tío Oscar.',
+ 'mauricio|oscar':'Oposición exacta con el tío Oscar, además del nombre Leandro.',
+ 'lucas2|oscar':'Lucas nace en la fecha de concepción del tío Oscar.',
+ 'fidel|lucas2':'Lucas nace en la fecha de concepción de Fidel: las parejas de Astri se encadenan.',
+ 'lucas|lucas2':'El segundo Lucas nace en la fecha de concepción del primero: mismo nombre y mismo lugar.',
+ 'lucas2|mauricio':'Mauricio nace en la fecha de concepción de Lucas: las cuatro parejas de Astri están enlazadas entre sí.',
+ 'leandro|lucas2':'Lucas nace cerca de la concepción del hermano de Astri.',
+ 'lucas2|rosario':'En oposición a la tía menor de Astri.','liliana|lucas2':'En oposición a la tía Liliana.',
+ 'astri|waldo':'Astri fue concebida en torno al cumpleaños de su abuelo Waldo.',
+ 'ramon|waldo':'Ramón nace en la fecha de concepción de su padre: hijo doble del padre.',
+ 'silvana|waldo':'La hermana de Fidel nace en la concepción del abuelo de Astri: otro puente entre clanes.',
+ 'bebe23|waldo':'Tadeo fue concebido cerca del cumpleaños de su bisabuelo Waldo.',
+ 'carmen|ernesto':'La abuela de Astri nace en la fecha de concepción del padre de Fidel.',
+ 'carmen|noelia':'Noelia fue concebida en torno al cumpleaños de la abuela Carmen.',
+ 'carmen|milton':'El hijo mayor de Fidel, en oposición a la abuela de Astri.',
+ 'fidel|liliana':'Fidel nace en la fecha de concepción de la tía Liliana.','fidel|rosario':'Fidel nace cerca de la concepción de la tía Rosario.',
+ 'leandro|liliana':'Leandro nace en la concepción de su tía Liliana: el eje de fines de febrero.','leandro|rosario':'Leandro nace en la concepción de su tía Rosario.',
+ 'liliana|oscar':'Liliana fue concebida en torno al cumpleaños de Oscar.','oscar|rosario':'Rosario fue concebida en torno al cumpleaños de Oscar.',
+ 'liliana|rosario':'Las dos tías menores son dobles entre sí.',
+ 'oscar|pia':'María Pía nace en la fecha de concepción del tío abuelo Oscar.',
+ 'oscar|pilar':'El tío abuelo Oscar nace en la concepción de María del Pilar.',
+ 'liliana|pilar':'María del Pilar, cerca de la fecha de su tía abuela Liliana.',
+ 'liliana|mauricio':'La tía Liliana nace cerca de la concepción de Mauricio.','mauricio|rosario':'La tía Rosario nace en la concepción de Mauricio.',
+ 'liliana|lucas':'Lucas Omar nace cerca de la concepción de la tía Liliana.','lucas|rosario':'Lucas Omar nace cerca de la concepción de la tía Rosario.',
+ 'elvira|oscar':'Oscar nace cerca de la concepción de la madre de Fidel.',
+ 'leandro|mauricio':'Oposición casi exacta con el hermano y además lleva su nombre: Mauricio es el doble del hermano de Astri por los dos lados.',
+ 'fidel|mauricio':'Las parejas de Astri se repiten entre sí: Mauricio y Fidel quedan en oposición.',
+ 'fidel|lucas':'Lucas Omar y Fidel son dobles: las parejas de Astri con fecha conocida caen en el eje del hermano, a fines de febrero o en su opuesto.',
+ 'lucas|mauricio':'Las dos parejas anteriores de Astri, también enlazadas entre sí.',
+ 'lucas|pilar':'María del Pilar fue concebida alrededor del cumpleaños 28 de su padre (17/2/2017): queda muy unida a él.',
+ 'elvira|lucas':'Lucas nace cerca de la concepción de la madre de Fidel: otro puente entre la historia de Astri y el clan de Fidel.',
+ 'leandro|lucas':'Débil por fecha, pero en el mismo eje del hermano.',
+ 'mauricio|pia':'Padre e hija enlazados débilmente.',
+ 'mauricio|pilar':'Resonancia débil.',
+ 'astri|bebe23':'El embarazo de Tadeo tenía como fecha probable el cumpleaños de Astri y fue concebido hacia el 28/10/2022, el aniversario de su propia concepción: un doble exacto de ella.',
+ 'bebe23|ramon':'Como Astri, en oposición al abuelo Ramón.',
+ 'bebe23|zoe':'Zoe fue concebida en torno a esta misma fecha en 2011.',
+ 'bebe23|silvana':'Como Astri, en oposición a la hermana de Fidel.'
+};
+const key=(a,b)=>[a,b].sort().join('|');
+const L=[];
+const dated=P.filter(p=>p.d);
+let GA={};try{GA=JSON.parse(localStorage.getItem('ga-semanas')||'{}')}catch(e){}
+const gap=(p,k,q)=>{const [sd,sm]=shift(p.d,p.m,k);return circ(ser(sd,sm),ser(q.d,q.m))};
+/* concepción de Y: con semanas de gestación conocidas = nacimiento − (semanas − 2) × 7 días; si no, convención de 9 meses */
+const gaOf=Y=>GA[Y.id]||Y.ga;
+const cg=(Y,X)=>{const xs=ser(X.d,X.m);if(gaOf(Y)){const q=new Date(Date.UTC(Y.y0||2001,Y.m-1,Y.d)-(gaOf(Y)*7-14)*864e5);return circ(ser(q.getUTCDate(),q.getUTCMonth()+1),xs)}
+ const [ad,am]=shift(Y.d,Y.m,3);const bd=new Date(Date.UTC(Y.y0||2001,Y.m-1,Y.d)-266*864e5);const a=ser(ad,am),b=ser(bd.getUTCDate(),bd.getUTCMonth()+1);const w=((b-a)%366+366)%366,t=((xs-a)%366+366)%366;
+ return t<=w?0:Math.min(circ(xs,a),circ(xs,b))};
+const cwin=Y=>{const has=Y.y0;const base=has?Date.UTC(Y.y0,Y.m-1,Y.d):Date.UTC(2001,Y.m-1,Y.d);
+ const f=t=>{const D=new Date(t);return D.getUTCDate()+'/'+(D.getUTCMonth()+1)+(has?'/'+D.getUTCFullYear():'')};
+ if(gaOf(Y))return f(base-(gaOf(Y)*7-14)*864e5);
+ const c=new Date(base);c.setUTCMonth(c.getUTCMonth()-9);if(c.getUTCDate()!==Y.d)c.setUTCDate(0);
+ return f(c.getTime())+' a '+f(base-266*864e5)};
+const cTxt=Y=>Y.fpp?`concebido hacia el ${cwin(Y)}, según la fecha probable de parto`:gaOf(Y)?`concebido/a hacia el ${cwin(Y)}, con ${gaOf(Y)} semanas`:`concepción estimada ${cwin(Y)}`;
+const N=[
+ ['sonia','astri','Edith','Madre → hija: Astri lleva el nombre de su madre.',2],
+ ['ramon','leandro','Ramón','Padre → hijo: el hermano carga el nombre del padre.',2],
+ ['leandro','mauricio','Leandro','Hermano ↔ pareja: el padre de María Pía lleva el nombre del hermano de Astri.',1],
+ ['elvira','mrosa','Rosa','Madre ↔ pareja: la primera pareja de Fidel lleva el nombre de su madre.',1],
+ ['silvana','mrosa','Mariel / María','Hermana ↔ pareja: Mariel deriva de María.',3],
+ ['fidel','zoe','Agustín / Agustina','Padre → hija: Zoe lleva el nombre de Fidel, y su madre (María Rosa) lleva el nombre de la madre de él.',2],
+ ['noelia','pia','María','Tía → sobrina: las dos hijas de Astri llevan el nombre de su hermana.',5],
+ ['noelia','pilar','María','Tía → sobrina.',5],
+ ['bebe23','joaquin','Tadeo / Amadeo','Eco fonético entre el hijo que no nació y el hijo menor de Fidel. El casamiento quedó en oposición al cumpleaños de Joaquín Amadeo y dos semanas antes de la fecha de Tadeo.',6],
+ ['rosario','elvira','Rosario / Rosa','Eco de nombre: la tía menor de Astri y la madre de Fidel (que se repite en María Rosa).',5],
+ ['omarr','lucas','Omar','Abuelo ↔ pareja: Lucas Omar, padre de María del Pilar y de Ethan, lleva el nombre del abuelo materno de Astri.',1],
+ ['rosariom','rosario','Rosario','Astri tiene una tía Rosario en cada rama: la materna (Rosario María) y la paterna (Alicia del Rosario).',3],
+ ['rosariom','noelia','María','La tía materna pasa el nombre María a Noelia, y de ahí a las hijas de Astri.',5],
+ ['memilia','noelia','María','El nombre María llega también a la pareja de Leandro.',5],
+ ['ramondc','ramon','Ramón','El abuelo paterno de Fidel se llama Ramón, como el padre de Astri (y como Leandro Ramón): Astri se casa con el nieto de un Ramón.',2],
+ ['ramondc','carmen','Carmen','Ramón del Carmen: el abuelo de Fidel lleva también el nombre de la abuela paterna de Astri.',3],
+ ['saradora','saray','Sara / Saray','Abuela ↔ pareja: Saray, madre de Joaquín, lleva el nombre de la abuela paterna de Fidel.',2],
+ ['silenio','silvana','Silenio / Silvana','Eco de nombre: Silvana lleva el sonido de su abuelo materno.',5],
+ ['hnaf','elvira','Rosa','La hermana muerta de Ramón se llamaba Blanca Rosa: Astri se casa con el hijo de una Rosa.',2],
+ ['hnaf','mrosa','Rosa','La primera pareja de Fidel también lleva el nombre de la tía muerta de Astri.',3],
+ ['hnaf','rosario','Rosa / Rosario','La hermana que nace después de Ramón recibe un nombre que recuerda a la que murió.',3],
+ ['lucas','lucas2','Lucas','Dos parejas de Astri con el mismo nombre: el lugar de «Lucas» se repite, y con los dos hubo un embarazo que no llegó a término.',2]
+];
+const O=[
+ ['fidel','sonia','Señalado en la lectura del caso. Por fecha no hay cruce posible: Fidel tendría que haber nacido con unas 44 semanas de gestación. Su enlace con Sonia llega por la familia de él: Sonia nace en la fecha de concepción de Silvana, la hermana de Fidel.',6],
+ ['astri','ernesto','Señalado en la lectura del caso. Se confirma por fecha si Astri nació prematura, con unas 32 semanas (sietemesina): Ernesto nacería en la fecha de su concepción. Cargá sus semanas en su ficha.',6],
+ ['joaquin','sonia','Señalado en la lectura del caso. Se confirma por fecha si Joaquín nació con unas 38 semanas, algo muy común: su concepción caería justo en el cumpleaños de Sonia (1/5). Cargá sus semanas en su ficha.',6]
+];
+const lvl=g=>g<=3?['Muy fuerte',1]:g<=7?['Fuerte',2]:g<=10?['Presente',3]:['Débil',4];
+const RM={
+ 'carmen|liliana':'Carmen murió el 22/11, el día del cumpleaños de su hija Liliana.',
+ 'carmen|rosario':'Carmen murió a 3 días del cumpleaños de su hija menor, Alicia del Rosario.',
+ 'carmen|pilar':'María del Pilar nace cerca del aniversario de la muerte de su bisabuela Carmen.',
+ 'waldo|carmen':'Waldo murió a 3 días del cumpleaños de su esposa Carmen.',
+ 'waldo|ernesto':'El padre de Fidel fue concebido cerca del aniversario de la muerte de Waldo, el abuelo de Astri.',
+ 'liboria|joaquin':'Joaquín nace en oposición exacta al aniversario de la muerte de Liboria.',
+ 'liboria|zoe':'Zoe fue concebida cerca del aniversario de la muerte de Liboria.',
+ 'liboria|rebeca':'Rebeca fue concebida cerca del aniversario de la muerte de su bisabuela Liboria.',
+ 'liboria|omarr':'Liboria murió en oposición al cumpleaños de su marido Omar.',
+ 'rosario|astri':'Astri nace en oposición al aniversario de la muerte de su tía Alicia del Rosario.',
+ 'rosario|ramon':'Alicia del Rosario murió a 6 días del cumpleaños de Ramón.',
+ 'rosario|waldo':'Waldo fue concebido cerca del día en que, años después, murió su hija Alicia del Rosario.',
+ 'rosario|silvana':'Silvana nace cerca del aniversario de la muerte de Alicia del Rosario.',
+ 'elvira|astri':'Astri fue concebida cerca del aniversario de la muerte de la madre de Fidel: para el inconsciente de él, ella llega con la fecha de la madre que se fue.',
+ 'elvira|zoe':'Zoe nace en oposición al aniversario de la muerte de su abuela Elvira.',
+ 'elvira|rebeca':'Rebeca nace en oposición al aniversario de la muerte de Elvira, igual que Zoe.',
+ 'elvira|waldo':'El abuelo de Astri cumple años a 4 días del aniversario de la muerte de la madre de Fidel.',
+ 'omarr|sonia':'Sonia fue concebida en torno al 1/8, el día en que años después murió su padre.'};
+const MES=['','enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function rangeHits(p){const acc={};
+ for(let d=p.r0;d<=p.r1;d++){const T={d,m:p.mo,id:p.id};
+  for(const X of P){if(X.id===p.id)continue;
+   if(X.d){const f=circ(ser(d,p.mo),ser(X.d,X.m));const [od,om]=shift(d,p.mo,6);const o=circ(ser(od,om),ser(X.d,X.m));
+    const add=(k,lab,g)=>{if(g<=7)(acc[k]=acc[k]||{lab,days:[]}).days.push(d)};
+    add(X.id+'f',`el cumpleaños de ${sh(X)} (${dt(X)})`,f);add(X.id+'o',`oposición a ${sh(X)} (${dt(X)})`,o);
+    add(X.id+'c',`la concepción de ${sh(X)}`,cg(X,T));add(X.id+'k',`${sh(X)} nace en su concepción`,cg(T,X));}
+   if(X.dd){const g=circ(ser(d,p.mo),ser(X.dd,X.dm));if(g<=7)(acc[X.id+'m']=acc[X.id+'m']||{lab:`el aniversario de la muerte de ${sh(X)} (${X.dd}/${X.dm})`,days:[]}).days.push(d)}}}
+ const out=[];for(const k in acc){const ds=acc[k].days;let a=ds[0],b=ds[0];for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push({a,b,lab:acc[k].lab});a=b=ds[i]}}
+ return out.sort((x,y)=>x.a-y.a||x.b-y.b)}
+function build(){
+ L.length=0;
+ for(let i=0;i<dated.length;i++)for(let j=i+1;j<dated.length;j++){
+  const A=dated[i],B=dated[j];
+  const cs=[{t:'fecha',g:gap(A,0,B)},{t:'oposicion',g:Math.min(gap(A,6,B),gap(B,6,A))},{t:'concepcion',g:cg(B,A),x:A,y:B},{t:'concepcion',g:cg(A,B),x:B,y:A}];
+  const best=cs.reduce((m,c)=>c.g<m.g?c:m);
+  if(best.g>12)continue;
+  let how;
+  if(best.t==='fecha')how=`${dt(A)} y ${dt(B)}: ${pl(best.g)}`;
+  else if(best.t==='oposicion')how=`${dt(A)} y ${dt(B)} a 6 meses: ${pl(best.g)} de desvío`;
+  else how=`${sh(best.x)} ${best.x.fpp?'tenía su fecha de parto':'nace'} cerca de la concepción de ${sh(best.y)} (${cTxt(best.y)}): ${pl(best.g)}`;
+  L.push({a:A.id,b:B.id,t:best.t,g:best.g,how,r:R[key(A.id,B.id)]||''});
+ }
+ for(const [a,b,w,r,g] of N)L.push({a,b,t:'nombre',g,how:`Nombre «${w}»`,r});
+ for(const [a,b,r,g] of O)L.push({a,b,t:'obs',g,how:'Observado en la dinámica de la pareja',r});
+ for(const Y of P.filter(p=>p.dd))for(const X of dated){if(X.id===Y.id)continue;const D={d:Y.dd,m:Y.dm,id:'_'};const md=Y.dd+'/'+Y.dm;
+  const f=circ(ser(D.d,D.m),ser(X.d,X.m));const [od,om]=shift(D.d,D.m,6);const o=circ(ser(od,om),ser(X.d,X.m));const c=cg(X,D);
+  const b=[[f,`${sh(X)} nace cerca del aniversario de la muerte de ${sh(Y)} (${md})`],[o,`${sh(X)} nace en oposición al aniversario de la muerte de ${sh(Y)} (${md})`],[c,`${sh(X)} fue ${X.s==='f'?'concebida':'concebido'} cerca del aniversario de la muerte de ${sh(Y)} (${md})`]].reduce((m,x)=>x[0]<m[0]?x:m);
+  if(b[0]<=12)L.push({a:Y.id,b:X.id,t:'muerte',g:b[0],how:b[1]+': '+pl(b[0]),r:RM[Y.id+'|'+X.id]||''});}
+ L.sort((x,y)=>lvl(x.g)[1]-lvl(y.g)[1]||x.g-y.g);
+}
+build();
+
+const svg=document.getElementById('g');let sel=null;
+const on={fecha:1,concepcion:1,oposicion:1,nombre:1,obs:1,muerte:1};let weak=false;let hilos=false;let hi=null,hiT='';
+const vis=l=>on[l.t]&&(weak||l.g<=10);
+function struct(){
+ const RY=[60,190,330,470,610,750],GL=['Bisabuelos','Abuelos','Padres y tíos','Ustedes y sus hermanos','Parejas anteriores','Hijos y sobrina'];
+ const ln=(x1,y1,x2,y2,da='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-opacity=".55" stroke-width="1.6" ${da}/>`;
+ const fam=(a,b,kids,bar)=>{const A=by[a],B=by[b],mx=(A.x+B.x)/2,xs=kids.map(k=>by[k].x);return ln(A.x+52,A.y,B.x-52,B.y)+ln(mx,A.y,mx,bar)+ln(Math.min(mx,...xs),bar,Math.max(mx,...xs),bar)+kids.map(k=>ln(by[k].x,bar,by[k].x,by[k].y-29)).join('')};
+ let s=RY.map((y,i)=>(i%2?'':`<rect x="0" y="${y-62}" width="1360" height="124" fill="var(--band)"/>`)+`<text x="14" y="${y-42}" font-size="13" font-weight="600" fill="var(--mut)">${GL[i]}</text>`).join('');
+ s+=fam('asuncion','oviedo',['liboria'],135)+fam('waldo','carmen',['oscar','hnaf','liliana','rosario','ramon'],275)+fam('omarr','liboria',['sonia'],275)+fam('ramondc','saradora',['ernesto'],275)+fam('silenio','benedicta',['elvira'],275);
+ s+=fam('ramon','sonia',['paolo','leandro','noelia','astri'],415)+fam('ernesto','elvira',['fidel','silvana'],415);
+ s+=ln(212,470,220,470)+ln(216,470,216,721)+ln(548,470,556,470);
+ s+=`<path d="M828,190 H888 V60 H884" fill="none" stroke="#b3261e" stroke-width="2.2" stroke-dasharray="6 4"/>`+ln(888,190,888,301)+`<text x="895" y="128" font-size="12" fill="#b3261e">incesto</text>`;
+ s+=`<line x1="812" y1="466" x2="868" y2="466" stroke="var(--gold)" stroke-width="2.4"/><line x1="812" y1="474" x2="868" y2="474" stroke="var(--gold)" stroke-width="2.4"/><text x="840" y="434" text-anchor="middle" font-size="12" font-weight="600" fill="var(--plum)">juntos 19/3/2023</text><text x="840" y="516" text-anchor="middle" font-size="12" font-weight="600" fill="var(--plum)">casados 7/7/2024</text>`;
+ const D='stroke-dasharray="6 4"';
+ s+=ln(760,499,760,525,D)+ln(400,525,760,525,D)+['mauricio','lucas','lucas2'].map(k=>ln(by[k].x,525,by[k].x,581,D)).join('');
+ s+=ln(920,499,920,525,D)+ln(920,525,1200,525,D)+['mrosa','saray'].map(k=>ln(by[k].x,525,by[k].x,581,D)).join('');
+ for(const [ex,kids] of [['mauricio',['pia']],['lucas',['ethan','pilar']],['lucas2',['bebe23']],['mrosa',['milton','zoe']],['saray',['joaquin']]]){
+  const e=by[ex];const xs=kids.map(k=>by[k].x);s+=ln(e.x,639,e.x,690)+ln(Math.min(e.x,...xs),690,Math.max(e.x,...xs),690)+kids.map(k=>ln(by[k].x,690,by[k].x,721)).join('');
+ }
+ return s;
+}
+function curve(l,i){
+ const A=by[l.a],B=by[l.b];const dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);
+ const bend=(i%2?1:-1)*Math.min(140,len*.22);const cx=(A.x+B.x)/2-dy/len*bend,cy=(A.y+B.y)/2+dx/len*bend;
+ const w=[0,4.5,3.4,2.4,1.5][lvl(l.g)[1]];
+ const act=!sel||l.a===sel||l.b===sel;
+ return `<path class="lnk" d="M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}" fill="none" stroke="${C[l.t]}" stroke-width="${w}" stroke-linecap="round" ${l.t==='nombre'?'stroke-dasharray="7 5"':l.t==='obs'?'stroke-dasharray="2 6"':l.t==='muerte'?'stroke-dasharray="10 3 2 3"':''} opacity="${act?(sel?.95:.6):.06}"><title>${esc(by[l.a].n+' ↔ '+by[l.b].n+' · '+l.how)}</title></path>`;
+}
+function node(p){
+ const f=p.c==='ella'?'var(--ella)':p.c==='el'?'var(--el)':'var(--ext)',E=p.c==='ella'?'var(--ellaE)':p.c==='el'?'var(--elE)':'var(--extE)';
+ const couple=p.id==='astri'||p.id==='fidel';
+ const st=sel===p.id?'var(--plum)':couple?'var(--gold)':E,sw=sel===p.id?3.4:couple?2.6:1.4;
+ const da=p.nb?'stroke-dasharray="5 4"':(!p.d&&!p.mo&&!p.dead?'stroke-dasharray="3 3"':'');
+ const x=p.x-52,y=p.y-29;
+ const mk=p.nb?`<polygon points="${p.x+43},${y+3} ${p.x+38},${y+11} ${p.x+48},${y+11}" fill="${E}"/>`:p.s==='m'?`<rect x="${p.x+39}" y="${y+4}" width="8" height="8" rx="1.5" fill="${E}"/>`:`<circle cx="${p.x+43}" cy="${y+8}" r="4.2" fill="${E}"/>`;
+ const first=p.id==='ramondc'?'Ramón del C.':p.id==='saradora'?'Sara Dora':p.id==='memilia'?'María Emilia':p.id==='oviedo'?'Aníbal Oviedo':p.id==='hnaf'?'Blanca Rosa':p.id==='rosario'?'Alicia del R.':p.id==='rosariom'?'Rosario María':p.id==='pia'?'María Pía':p.id==='pilar'?'Ma. del Pilar':p.id==='mrosa'?'María Rosa':p.id==='omarr'?'Omar Reyes':p.id==='lucas'?'Lucas Omar':p.id==='lucas2'?'Lucas':p.id==='benedicta'?'Benedicta':p.n.split(' ')[0];
+ const dl=p.fpp?'parto prev. 21/7/2023':p.d?full(p)+(p.dy?' · † '+p.dy:p.dd?' · † '+p.dd+'/'+p.dm:''):p.mo?(p.r1-p.r0<27?p.r0+'-'+p.r1+'/'+p.mo+' (aprox.)':MES[p.mo]+', día ?'):p.lbl?p.lbl:p.dead?'†':'sin fecha';
+ const fade=hi?!hi.has(p.id):sel&&sel!==p.id&&!L.some(l=>vis(l)&&((l.a===sel&&l.b===p.id)||(l.b===sel&&l.a===p.id)));
+ return `<g class="node" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n+', '+p.r)}" opacity="${fade?.3:(p.nb?.85:1)}"><rect class="shape" x="${x}" y="${y}" width="104" height="58" rx="12" fill="${f}" stroke="${st}" stroke-width="${sw}" ${da}/>${mk}<text x="${p.x}" y="${p.y-6}" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">${esc(first)}</text><text x="${p.x}" y="${p.y+10}" text-anchor="middle" font-size="11.5" fill="var(--ink)">${esc(dl)}</text><text x="${p.x}" y="${p.y+23}" text-anchor="middle" font-size="10.5" fill="var(--mut)">${esc(p.sr||'')}</text></g>`;
+}
+function draw(){
+ const ls=hi?L.filter(l=>vis(l)&&hi.has(l.a)&&hi.has(l.b)):hilos?L.filter(vis):sel?L.filter(l=>vis(l)&&(l.a===sel||l.b===sel)):[];
+ svg.innerHTML=struct()+ls.map(curve).join('')+P.map(node).join('');
+ panel();
+}
+function row(l,me){
+ const o=me?by[l.a===me?l.b:l.a]:null;
+ return `<span class="tag" style="background:${C[l.t]}">${TN[l.t]}</span><b>${esc(o?o.n:by[l.a].n+' ↔ '+by[l.b].n)}</b> <span class="mut">· ${lvl(l.g)[0].toLowerCase()}</span><br><span class="small">${esc(l.how)}</span>${l.r?`<br>${esc(l.r)}`:''}`;
+}
+function panel(){
+ const el=document.getElementById('panel');
+ if(hi&&!sel){el.innerHTML=`<h3>${esc(hiT)}</h3><p class="small mut">Las personas de este hilo quedan iluminadas en el árbol.</p><ul>${L.filter(l=>vis(l)&&hi.has(l.a)&&hi.has(l.b)).slice(0,8).map(l=>`<li>${row(l)}</li>`).join('')}</ul><button class="btn" id="clr">Ver todo el árbol</button>`;document.getElementById('clr').onclick=()=>{hi=null;draw()};return}
+ if(!sel){el.innerHTML=`<h3>Elegí una persona</h3><p class="small mut">Tocá un círculo o un cuadrado del tapiz, o una tarjeta más abajo.</p><p class="small"><b>Los hilos más intensos:</b></p><ul>${L.filter(vis).slice(0,5).map(l=>`<li>${row(l)}</li>`).join('')}</ul>`;return}
+ const p=by[sel];const mine=L.filter(l=>vis(l)&&(l.a===sel||l.b===sel));
+ const info=p.mo?`Cumple en ${MES[p.mo]}${p.r1-p.r0<27?' (entre el '+p.r0+' y el '+p.r1+')':''}; el día exacto falta. Según el día, toca estos hilos (hasta 7 días):<br>${rangeHits(p).map(h=>'· '+(h.a===h.b?'el '+h.a:'del '+h.a+' al '+h.b)+': '+esc(h.lab)).join('<br>')}`:p.fpp?`Fecha probable de parto: ${full(p)}<br>Concepción: hacia el ${cwin(p)}`:p.d?`${full(p)}${p.y0&&!p.dd?' · '+age(p):''} · ${sign(p.d,p.m)} · arcano ${arc(p.d)}<br>Concepción: ${cwin(p)}${p.dd?'<br>Murió el '+p.dd+'/'+p.dm+(p.dy?'/'+p.dy+(p.y0?', a los '+(p.dy-p.y0-((p.dm<p.m||(p.dm===p.m&&p.dd<p.d))?1:0))+' años':''):''):''}`:'Fecha de nacimiento pendiente';
+ el.innerHTML=`<h3>${esc(p.n)}</h3><div class="small mut">${esc(p.r)}<br>${info}</div>${p.d&&!p.nb?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px">Semanas de gestación <input id="ga" type="number" min="24" max="43" inputmode="numeric" value="${GA[p.id]||''}" placeholder="¿?" style="width:80px;min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px"></label><div class="small mut">Si se sabe (prematuro, cesárea, pasado de término), el cálculo de su concepción se vuelve exacto.</div>`:''}<ul>${mine.length?mine.map(l=>`<li>${row(l,sel)}</li>`).join(''):'<li class="small mut">Sin hilos visibles con estos filtros.'+(p.d?'':' Cuando tengamos su fecha, el mapa la calcula sola.')+'</li>'}</ul><button class="btn" id="clr">Ver todos los hilos</button>`;
+ document.getElementById('clr').onclick=()=>{sel=null;draw()};
+ const ga=document.getElementById('ga');if(ga)ga.onchange=()=>{const v=+ga.value;if(v>=24&&v<=43)GA[p.id]=v;else delete GA[p.id];try{localStorage.setItem('ga-semanas',JSON.stringify(GA))}catch(e){}build();draw();table()};
+}
+function pick(id){hi=null;sel=sel===id?null:id;draw();if(sel&&innerWidth<1500){const pn=document.getElementById('panel'),r=pn.getBoundingClientRect();if(r.top>innerHeight-120)pn.scrollIntoView({behavior:'smooth',block:'start'})}document.getElementById('who').value=sel||'';table()}
+svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)pick(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id)}});
+document.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{on[c.dataset.f]=c.checked?1:0;draw();table()});
+document.getElementById('hilos').onchange=e=>{hilos=e.target.checked;draw()};
+document.getElementById('weak').onchange=e=>{weak=e.target.checked;draw();table()};
+
+const groups=[['Abuelos de Fidel',['ramondc','saradora','silenio','benedicta']],['Bisabuelos, abuelos y tía maternos de Astri',['asuncion','oviedo','omarr','liboria','rosariom']],['Abuelos y tíos paternos de Astri',['waldo','carmen','oscar','hnaf','liliana','rosario']],['La familia de Astri',['astri','ramon','sonia','paolo','noelia','leandro']],['Las familias de Leandro y Noelia',['memilia','rebeca','matias']],['La familia de Fidel',['fidel','ernesto','elvira','silvana']],['Los hijos',['pia','pilar','milton','zoe','joaquin']],['Los hijos que no nacieron',['ethan','bebe23']],['Las parejas anteriores',['mauricio','lucas','lucas2','mrosa','saray']]];
+document.getElementById('people').innerHTML=groups.map(([t,ids])=>`<h3 class="grp">${t}</h3><div class="people">${ids.map(i=>{const p=by[i];return `<button class="pc" data-id="${i}"><span class="d">${p.d?dt(p):p.mo?MES[p.mo]:'¿?'}</span><span class="n">${esc(p.n)}</span><span class="r">${esc(p.r)}</span><span class="a">${p.fpp?'Fecha probable de parto 21/7/2023 · terminó en enero de 2023':p.mo?'Día de nacimiento sin confirmar':p.d?esc((p.y0?p.y0+' · '+age(p)+' · ':'')+sign(p.d,p.m)+' · arcano '+arc(p.d)):(p.nb?'Sin fecha':'Falta la fecha')}</span></button>`}).join('')}</div>`).join('');
+document.getElementById('people').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b){sel=null;pick(b.dataset.id);document.querySelector('.hero').scrollIntoView({behavior:'smooth'})}});
+
+const who=document.getElementById('who');
+who.innerHTML+=P.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+who.onchange=()=>{sel=who.value||null;draw();table()};
+function table(){
+ const f=who.value;const rows=L.filter(l=>vis(l)&&(!f||l.a===f||l.b===f));
+ document.getElementById('count').textContent=rows.length+' cruces';
+ document.querySelector('#tbl tbody').innerHTML=rows.map(l=>`<tr><td>${lvl(l.g)[0]}</td><td><b>${esc(by[l.a].n)}</b> ↔ <b>${esc(by[l.b].n)}</b><br><span class="small mut">${esc(by[l.a].r)} · ${esc(by[l.b].r)}</span></td><td><span class="tag" style="background:${C[l.t]}">${TN[l.t]}</span></td><td class="small">${esc(l.how)}</td><td class="small">${esc(l.r)}</td></tr>`).join('');
+}
+draw();table();
+{const EJ={1:['astri','ramon','sonia'],2:['oscar','leandro','fidel','lucas','mauricio','lucas2','liliana','memilia','matias','astri'],3:['fidel','elvira','mrosa','saradora','saray','ernesto'],4:['astri','silvana','mrosa','fidel'],5:['astri','sonia'],6:['waldo','carmen','oscar','hnaf','ramon','liliana','rosario','astri','paolo'],7:['omarr','liboria','rosariom','lucas','milton','zoe','joaquin','asuncion'],8:['oviedo','liboria','rosariom','astri','bebe23','asuncion'],9:['sonia','silvana','noelia','ernesto','ramon','elvira','pia','ramondc','carmen']};
+ document.querySelectorAll('.eje h3').forEach(h=>{const n=parseInt(h.textContent,10);if(!EJ[n])return;const b=document.createElement('button');b.type='button';b.className='btn eb';b.textContent='Ver en el árbol';b.onclick=()=>{hi=new Set(EJ[n]);hiT=h.textContent;sel=null;document.getElementById('who').value='';draw();document.querySelector('.tapiz').scrollIntoView({behavior:'smooth',block:'start'})};h.parentNode.appendChild(b)});}
+{const box=document.getElementById('chk');const cs=[...box.querySelectorAll('input')];let saved=[];try{saved=JSON.parse(localStorage.getItem('senales')||'[]')}catch(e){}
+ cs.forEach((c,i)=>{c.checked=!!saved[i];c.onchange=upd});
+ function upd(){const n=cs.filter(c=>c.checked).length;document.getElementById('score').textContent=n?`${n} de ${cs.length}: ${n<=2?'hay señales aisladas, vale la pena cuidarlas.':n<=5?'el modo pareja está perdiendo lugar; las prácticas de abajo ayudan.':'están funcionando más como familia o como socios que como pareja: es un buen momento para retomar las prácticas y pedir ayuda.'}`:'';try{localStorage.setItem('senales',JSON.stringify(cs.map(c=>c.checked)))}catch(e){}}
+ upd();
+ const msg=t=>document.getElementById('expmsg').textContent=t,ta=document.getElementById('imp');
+ document.getElementById('exp').onclick=()=>{const data=JSON.stringify({semanas:GA,senales:cs.map(c=>c.checked)});const fb=()=>{ta.value=data;ta.select();msg('Copiá el texto del cuadro.')};try{navigator.clipboard.writeText(data).then(()=>msg('Datos copiados. Pegalos en el otro dispositivo.'),fb)}catch(e){fb()}};
+ document.getElementById('impb').onclick=()=>{try{const d=JSON.parse(ta.value);for(const k in GA)delete GA[k];Object.assign(GA,d.semanas||{});(d.senales||[]).forEach((v,i)=>{if(cs[i])cs[i].checked=!!v});try{localStorage.setItem('ga-semanas',JSON.stringify(GA))}catch(e){}upd();build();draw();table();msg('Datos cargados.')}catch(e){msg('No se pudo leer: revisá que el texto esté completo.')}};}
+const EV=[{id:'inicio',n:'Inicio de las conversaciones',d:19,m:3,y0:2023},{id:'boda',n:'Casamiento',d:7,m:7,y0:2024}];
+const ER={'inicio|ernesto':'La relación empieza en el aniversario de la concepción del padre de Fidel. Sostiene el cruce Astri ↔ Ernesto observado en la dinámica.',
+ 'inicio|noelia':'También cerca de la concepción de Noelia, la hermana de Astri.',
+ 'inicio|milton':'En oposición al cumpleaños de Milton, el hijo mayor de Fidel.',
+ 'boda|joaquin':'El casamiento queda en oposición al cumpleaños de Joaquín (2 días), el hijo menor de Fidel: conviene cuidar su lugar y el de su madre, Saray.',
+ 'boda|omarr':'El casamiento queda también en oposición al abuelo materno de Astri, Omar Reyes.',
+ 'boda|carmen':'Cerca del aniversario de la concepción de Carmen, la abuela paterna de Astri.',
+ 'inicio|elvira':'La relación empieza en oposición al cumpleaños de la madre de Fidel.',
+ 'inicio|m:waldo':'La relación con Fidel empieza a 4 días del aniversario de la muerte de Waldo, el abuelo paterno de Astri.',
+ 'boda|m:liboria':'El casamiento queda a 2 días del aniversario de la muerte de Liboria, la abuela materna de Astri.',
+ 'boda|zoe':'Cerca del aniversario de la concepción de Zoe, que fue en torno al cumpleaños de Astri.',
+ 'boda|ramon':'Débil: en oposición al padre de Astri.','boda|noelia':'Débil: en oposición a Noelia.'};
+const red=e=>{const t=String(e.d)+e.m+e.y0;let n=[...t].reduce((a,c)=>a+ +c,0);while(n>22)n=[...String(n)].reduce((a,c)=>a+ +c,0);return n};
+const evAge=(p,e)=>{let a=e.y0-p.y0;if(e.m<p.m||(e.m===p.m&&e.d<p.d))a--;return a};
+document.getElementById('evs').innerHTML=EV.map(e=>{
+ const hits=[];
+ for(const p of dated){
+  const f=circ(ser(e.d,e.m),ser(p.d,p.m));const [od,om]=shift(e.d,e.m,6);const o=circ(ser(od,om),ser(p.d,p.m));const c=cg(p,e);
+  const best=[['fecha',f,`cumpleaños de ${sh(p)} (${dt(p)})`],['oposicion',o,`en oposición a ${sh(p)} (${dt(p)})`],['concepcion',c,`concepción de ${sh(p)} (${cwin(p)})`]].reduce((m,x)=>x[1]<m[1]?x:m);
+  if(best[1]<=12)hits.push({p,t:best[0],g:best[1],txt:best[2]});
+ }
+ for(const p of P.filter(q=>q.dd)){const g=circ(ser(e.d,e.m),ser(p.dd,p.dm));if(g<=12)hits.push({p,t:'muerte',g,txt:`aniversario de la muerte de ${sh(p)} (${p.dd}/${p.dm})`,k:'m:'})}
+ hits.sort((a,b)=>a.g-b.g);
+ const n=red(e);
+ return `<article><div class="big">${e.d}/${e.m}/${e.y0}</div><b>${e.n}</b><div class="small mut">Astri tenía ${evAge(by.astri,e)} años y Fidel ${evAge(by.fidel,e)} · número del día ${n} · ${ARC[n]||''}</div><ul>${hits.map(h=>`<li><span class="tag" style="background:${C[h.t]}">${TN[h.t]}</span><b>${esc(h.txt)}</b> <span class="mut">· ${pl(h.g)} · ${lvl(h.g)[0].toLowerCase()}</span>${ER[e.id+'|'+(h.k||'')+h.p.id]?'<br>'+esc(ER[e.id+'|'+(h.k||'')+h.p.id]):''}</li>`).join('')}</ul></article>`}).join('');
+}
+</script>
+</body>
+</html>
